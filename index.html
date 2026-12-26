@@ -690,7 +690,10 @@
       <div class="space-y-3">
         <div><label class="text-xs opacity-75 block mb-1">Name</label><input id="m-a-name" type="text" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="text-xs opacity-75 block mb-1">Category</label><select id="m-a-cat" class="w-full rounded-xl px-3 py-2 text-sm"></select></div>
-        <div><label class="text-xs opacity-75 block mb-1">Current Value</label><input id="m-a-val" type="number" class="w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div id="m-a-invested-wrap"><label class="text-xs opacity-75 block mb-1">Invested Value</label><input id="m-a-invested" type="number" class="w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+          <div><label id="m-a-val-label" class="text-xs opacity-75 block mb-1">Current Value</label><input id="m-a-val" type="number" class="w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+        </div>
         <button onclick="saveAssetItem()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save</button>
       </div>
     </div>
@@ -818,11 +821,11 @@
         { id: 3, name: 'Tata Neu Infinity', network: 'RuPay', last4: '6620', billingDay: 15, dueDay: 4, expiry: '11/29', limit: 120000, due: 0, image: '' }
       ],
       assets: [
-        { id: 1, name: 'Savings Account', category: 'Bank / Savings', value: 180000, history: [155000, 162000, 170000, 180000] },
-        { id: 2, name: 'Fixed Deposit', category: 'FD', value: 150000, history: [150000, 150000, 150000, 150000] },
-        { id: 3, name: 'EPF & PPF', category: 'EPF / PPF', value: 460000, history: [430000, 440000, 450000, 460000] },
-        { id: 4, name: 'Mutual Funds', category: 'Mutual Funds', value: 540000, history: [470000, 495000, 515000, 540000] },
-        { id: 5, name: 'Stocks & Gold', category: 'Stocks', value: 210000, history: [190000, 198000, 204000, 210000] }
+        { id: 1, name: 'Savings Account', category: 'Bank / Savings', invested: 180000, value: 180000, history: [155000, 162000, 170000, 180000] },
+        { id: 2, name: 'Fixed Deposit', category: 'FD', invested: 145000, value: 150000, history: [145000, 146500, 148200, 150000] },
+        { id: 3, name: 'EPF & PPF', category: 'EPF / PPF', invested: 390000, value: 460000, history: [370000, 380000, 390000, 460000] },
+        { id: 4, name: 'Mutual Funds', category: 'Mutual Funds', invested: 435000, value: 540000, history: [410000, 445000, 495000, 540000] },
+        { id: 5, name: 'Stocks & Gold', category: 'Stocks', invested: 175000, value: 210000, history: [165000, 178000, 195000, 210000] }
       ],
       liabilities: [
         { id: 1, name: 'Bike Loan Principal', category: 'Auto Loan', value: 65000 }
@@ -1309,7 +1312,10 @@
 
     // Net Worth & Snapshots
     function renderNetWorthTab(assetsTotal, liabTotal, netWorth) {
-      document.getElementById('nw-assets').textContent = fmt(assetsTotal);
+      const investedTotal = state.assets.reduce((s, a) => s + (Number(a.invested ?? a.value) || 0), 0);
+      const gainTotal = assetsTotal - investedTotal;
+      const gainPct = investedTotal > 0 ? ((gainTotal / investedTotal) * 100).toFixed(1) : '0.0';
+      document.getElementById('nw-assets').innerHTML = `${fmt(assetsTotal)}<div class="text-xs font-semibold opacity-80 mt-1 tabular-nums">Invested: ${fmt(investedTotal)} (${gainTotal >= 0 ? '+' : ''}${fmt(gainTotal)}, ${gainPct}%)</div>`;
       document.getElementById('nw-liab').textContent = fmt(liabTotal);
       document.getElementById('nw-total').textContent = fmt(netWorth);
 
@@ -1317,12 +1323,19 @@
         const hist = a.history || [a.value];
         const prev = hist.length > 1 ? hist[hist.length - 2] : a.value;
         const pct = prev > 0 ? (((a.value - prev) / prev) * 100).toFixed(1) : '0.0';
+        const invested = Number(a.invested ?? a.value) || 0;
+        const gain = (Number(a.value) || 0) - invested;
+        const gainCls = gain >= 0 ? 'text-emerald-400' : 'text-rose-400';
         const max = Math.max(...hist, 1);
         const pts = hist.map((v, i) => `${(i / Math.max(1, hist.length - 1)) * 100},${32 - (v / max) * 28}`).join(' ');
         return `
           <div class="p-3.5 rounded-2xl border" style="border-color: var(--border-card); background: var(--input-bg);">
             <div class="flex items-center justify-between text-xs"><span class="font-bold truncate">${escapeHTML(a.name)}</span><span class="text-emerald-400 font-bold tabular-nums">${pct >= 0 ? '+' : ''}${pct}%</span></div>
             <div class="text-lg font-extrabold tabular-nums mt-1">${fmt(a.value)}</div>
+            <div class="flex items-center justify-between text-[11px] opacity-75 tabular-nums mt-0.5">
+              <span>Inv: ${fmt(invested)}</span>
+              <span class="${gainCls} font-semibold">${gain >= 0 ? '+' : ''}${fmt(gain)}</span>
+            </div>
             <svg viewBox="0 0 100 36" class="w-full h-8 mt-1"><polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" /></svg>
             <div class="flex justify-end gap-2 text-[11px] opacity-70 mt-1">
               <button onclick="openAssetModal('asset',${a.id})" class="underline cursor-pointer">Edit</button>
@@ -1357,11 +1370,17 @@
     function openAssetModal(kind, editId = null) {
       document.getElementById('m-a-kind').value = kind;
       document.getElementById('asset-modal-title').textContent = (editId ? 'Edit ' : 'Add ') + (kind === 'asset' ? 'Asset' : 'Liability');
+      document.getElementById('m-a-invested-wrap').classList.toggle('hidden', kind !== 'asset');
+      document.getElementById('m-a-val-label').textContent = kind === 'asset' ? 'Current Value' : 'Balance Due';
       document.getElementById('m-a-cat').innerHTML = (kind === 'asset' ? ['Bank / Savings','FD','EPF / PPF','Mutual Funds','Stocks','Gold'] : ['Auto Loan','Home Loan','Personal Loan','Credit Card']).map(o => `<option>${o}</option>`).join('');
       if (editId) {
         const x = (kind === 'asset' ? state.assets : state.liabilities).find(i => i.id === editId);
-        document.getElementById('m-a-id').value = x.id; document.getElementById('m-a-name').value = x.name; document.getElementById('m-a-cat').value = x.category; document.getElementById('m-a-val').value = x.value;
-      } else { ['m-a-id','m-a-name','m-a-val'].forEach(id => document.getElementById(id).value = ''); }
+        document.getElementById('m-a-id').value = x.id;
+        document.getElementById('m-a-name').value = x.name;
+        document.getElementById('m-a-cat').value = x.category;
+        document.getElementById('m-a-invested').value = x.invested ?? x.value;
+        document.getElementById('m-a-val').value = x.value;
+      } else { ['m-a-id','m-a-name','m-a-invested','m-a-val'].forEach(id => document.getElementById(id).value = ''); }
       openModal('asset-modal');
     }
     function saveAssetItem() {
@@ -1370,10 +1389,12 @@
       const name = document.getElementById('m-a-name').value.trim();
       const cat = document.getElementById('m-a-cat').value;
       const val = Number(document.getElementById('m-a-val').value) || 0;
+      const investedRaw = document.getElementById('m-a-invested').value;
+      const invested = investedRaw === '' ? val : (Number(investedRaw) || 0);
       if (!name) return;
       if (kind === 'asset') {
-        if (id) { const a = state.assets.find(x => x.id === Number(id)); if (a) { a.name = name; a.category = cat; a.value = val; a.history = [...(a.history || []), val].slice(-6); } }
-        else state.assets.push({ id: Date.now(), name, category: cat, value: val, history: [val] });
+        if (id) { const a = state.assets.find(x => x.id === Number(id)); if (a) { a.name = name; a.category = cat; a.invested = invested; a.value = val; a.history = [...(a.history || []), val].slice(-6); } }
+        else state.assets.push({ id: Date.now(), name, category: cat, invested, value: val, history: [val] });
       } else {
         if (id) { const l = state.liabilities.find(x => x.id === Number(id)); if (l) { l.name = name; l.category = cat; l.value = val; } }
         else state.liabilities.push({ id: Date.now(), name, category: cat, value: val });
