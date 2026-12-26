@@ -135,8 +135,27 @@
       <div>
         <div class="flex items-center justify-between gap-2 mb-6 px-1">
           <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('overview')">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-300 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-              <span class="text-slate-950 font-extrabold text-lg">₹</span>
+            <div class="w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center shadow-lg shadow-amber-500/20 ring-1 ring-amber-300/40 relative" aria-hidden="true">
+              <svg class="w-full h-full" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="rupeeCoinBg" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#fef08a" />
+                    <stop offset="45%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#78350f" />
+                  </radialGradient>
+                  <pattern id="rupeeRays" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+                    <line x1="0" y1="0" x2="0" y2="12" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2" />
+                  </pattern>
+                </defs>
+                <rect width="48" height="48" fill="url(#rupeeCoinBg)" />
+                <rect width="48" height="48" fill="url(#rupeeRays)" />
+                <circle cx="24" cy="24" r="18.5" stroke="#fffbeb" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="3 2.5" />
+                <g stroke="#291504" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16.5 15h15" />
+                  <path d="M16.5 21h15" />
+                  <path d="M23.5 15a5 5 0 0 1 0 10h-7l10.5 10.5" />
+                </g>
+              </svg>
             </div>
             <div>
               <div class="brand-title text-base font-bold tracking-tight leading-none">Friendly <span class="text-sky-400">Finances</span></div>
@@ -408,6 +427,10 @@
             <div class="flex items-center gap-2">
               <input id="new-custom-cat" type="text" placeholder="Add category..." class="rounded-xl px-3 py-2 text-xs w-36" />
               <button onclick="addCustomCategory()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer">+ Cat</button>
+              <button onclick="openCategoryManagerModal()" class="px-3 py-2 rounded-xl bento-card hover:border-sky-400 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="tags" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span>Manage Cats</span>
+              </button>
               <button onclick="openTxModal()" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">+ Add Tx</button>
             </div>
           </div>
@@ -793,6 +816,32 @@
     </div>
   </div>
 
+  <!-- 8. Manage Categories Modal -->
+  <div id="category-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bento-card w-full max-w-lg rounded-3xl p-6 my-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Manage Categories</h3>
+          <p class="text-xs opacity-65">Add, rename, or remove categories used in filters, modals &amp; budgets.</p>
+        </div>
+        <button onclick="closeModal('category-modal')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="mgr-new-cat-name" type="text" placeholder="New category name..." class="flex-1 rounded-xl px-3 py-2 text-sm" onkeydown="if(event.key==='Enter')addCategoryFromManager()" />
+        <button onclick="addCategoryFromManager()" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">Add</button>
+      </div>
+
+      <div id="category-manager-list" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
+
+      <div class="flex justify-end pt-2 border-t" style="border-color: var(--border-card);">
+        <button onclick="closeModal('category-modal')" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'bharatfinances_v2';
     let lastFocusedEl = null;
@@ -938,7 +987,7 @@
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleMenuHidden(); }
       if (e.key === 'Escape') {
-        ['tx-modal','card-modal','asset-modal','goal-modal','loan-modal','lent-modal','ins-modal','settings-modal','reset-modal'].forEach(closeModal);
+        ['tx-modal','card-modal','asset-modal','goal-modal','loan-modal','lent-modal','ins-modal','settings-modal','reset-modal','category-modal'].forEach(closeModal);
       }
     });
 
@@ -1155,6 +1204,99 @@
       if (!state.customCategories.includes(v)) state.customCategories.push(v);
       document.getElementById('new-custom-cat').value = '';
       saveState(); renderTransactionsPage(); showToast('Category added');
+    }
+
+    function openCategoryManagerModal() {
+      if (!Array.isArray(state.customCategories)) state.customCategories = [];
+      document.getElementById('mgr-new-cat-name').value = '';
+      renderCategoryManagerList();
+      openModal('category-modal');
+    }
+
+    function renderCategoryManagerList() {
+      const el = document.getElementById('category-manager-list');
+      const cats = state.customCategories || [];
+      if (!cats.length) {
+        el.innerHTML = '<div class="text-xs opacity-60 text-center py-6">No categories yet. Add one above.</div>';
+        return;
+      }
+      el.innerHTML = cats.map((cat, idx) => {
+        const txCount = state.transactions.filter(t => t.category === cat).length;
+        const protectedCat = cat === 'Salary' || cat === 'Investments (SIP)';
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border" style="border-color: var(--border-card); background: var(--input-bg);">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <input id="cat-edit-${idx}" type="text" value="${escapeHTML(cat)}" class="flex-1 min-w-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold" onkeydown="if(event.key==='Enter')renameCategory(${idx})" />
+              <span class="text-[10px] opacity-60 px-2 py-0.5 rounded-full bg-white/5 shrink-0 tabular-nums">${txCount} tx</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="renameCategory(${idx})" class="px-2.5 py-1.5 rounded-xl bg-sky-400/15 text-sky-300 hover:bg-sky-400/25 text-[11px] font-bold cursor-pointer">Rename</button>
+              <button onclick="deleteCategory(${idx})" ${protectedCat ? 'disabled title="Core calculation category"' : ''} class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 text-[11px] font-bold cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCategoryFromManager() {
+      const input = document.getElementById('mgr-new-cat-name');
+      const name = input.value.trim();
+      if (!name) return showToast('Enter a category name');
+      if (state.customCategories.some(c => c.toLowerCase() === name.toLowerCase())) {
+        return showToast('Category already exists');
+      }
+      state.customCategories.push(name);
+      input.value = '';
+      saveState();
+      renderCategoryManagerList();
+      renderTransactionsPage();
+      showToast('Category added');
+    }
+
+    function renameCategory(idx) {
+      const oldName = state.customCategories[idx];
+      const input = document.getElementById(`cat-edit-${idx}`);
+      const newName = (input?.value || '').trim();
+      if (!oldName || !newName) return showToast('Category name cannot be empty');
+      if (oldName === newName) return;
+      if (state.customCategories.some((c, i) => i !== idx && c.toLowerCase() === newName.toLowerCase())) {
+        return showToast('Another category already has that name');
+      }
+
+      state.customCategories[idx] = newName;
+      state.transactions.forEach(t => { if (t.category === oldName) t.category = newName; });
+      if (state.budgets && Object.prototype.hasOwnProperty.call(state.budgets, oldName)) {
+        const prevLimit = state.budgets[oldName];
+        delete state.budgets[oldName];
+        state.budgets[newName] = Object.prototype.hasOwnProperty.call(state.budgets, newName)
+          ? Math.max(state.budgets[newName], prevLimit)
+          : prevLimit;
+      }
+
+      saveState();
+      renderCategoryManagerList();
+      recalcAll();
+      showToast(`Renamed "${oldName}" to "${newName}"`);
+    }
+
+    function deleteCategory(idx) {
+      const target = state.customCategories[idx];
+      if (!target || target === 'Salary' || target === 'Investments (SIP)') return;
+
+      const fallback = state.customCategories.includes('Insurance & Other')
+        ? 'Insurance & Other'
+        : (state.customCategories.find((_, i) => i !== idx) || 'Uncategorized');
+
+      state.transactions.forEach(t => { if (t.category === target) t.category = fallback; });
+      if (state.budgets && Object.prototype.hasOwnProperty.call(state.budgets, target)) {
+        delete state.budgets[target];
+      }
+      state.customCategories.splice(idx, 1);
+
+      saveState();
+      renderCategoryManagerList();
+      recalcAll();
+      showToast(`Deleted "${target}"`);
     }
 
     function openTxModal(editId = null) {
