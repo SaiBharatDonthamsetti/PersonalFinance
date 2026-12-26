@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BharatFinances — Personal Finance & India Tax Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-app: #f3f5f9;
+      --bg-card: #ffffff;
+      --border-card: rgba(15, 23, 42, 0.08);
+      --text-primary: #0f172a;
+      --text-muted: #64748b;
+      --input-bg: #f8fafc;
+      --input-text: #0f172a;
+      --input-border: rgba(15, 23, 42, 0.14);
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg-app: #090A0F;
+      --bg-card: #13151B;
+      --border-card: rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: #16181f;
+      --input-text: #f8fafc;
+      --input-border: #334155;
+    }
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .bento-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+    }
+    .hero-balance-card {
+      background: linear-gradient(135deg, #c2e5ff 0%, #eaf6ff 45%, #8ecaff 100%);
+      color: #090A0F;
+      box-shadow: 0 20px 50px -20px rgba(14, 165, 233, 0.25);
+    }
+    html.dark .hero-balance-card {
+      background: linear-gradient(135deg, #0b192c 0%, #102a43 55%, #16324f 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 20px 50px -24px rgba(2, 132, 199, 0.45), inset 0 1px 0 rgba(186, 230, 253, 0.14);
+    }
+    body.embed-mode main { padding: 0.75rem !important; padding-bottom: 4.5rem !important; }
+    body.embed-mode header { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+
+    /* High-contrast form controls in Dark & Light modes */
+    input, textarea, select, [contenteditable], .fin-input {
+      background-color: var(--input-bg) !important;
+      color: var(--input-text) !important;
+      border: 1px solid var(--input-border);
+    }
+    input::placeholder, textarea::placeholder { color: #94a3b8; }
+    input:focus, textarea:focus, select:focus, .fin-input:focus {
+      outline: none;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+    html.dark select option { background-color: #16181f; color: #f8fafc; }
+    html.dark input:-webkit-autofill {
+      -webkit-text-fill-color: #f8fafc !important;
+      -webkit-box-shadow: 0 0 0 1000px #16181f inset !important;
+    }
+
+    /* Physical ISO card ratio */
+    .physical-card {
+      aspect-ratio: 1.586 / 1;
+      background: radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.35), transparent 50%),
+                  linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .nav-active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[90] hidden items-center gap-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-2.5 text-xs font-bold shadow-2xl">
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <!-- Floating Quick-Add Button -->
+  <button onclick="openTxModal()" title="Quick Add Transaction" class="fixed bottom-6 left-6 lg:left-auto lg:right-6 z-40 w-12 h-12 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xl shadow-xl shadow-sky-500/30 flex items-center justify-center cursor-pointer transition hover:scale-105">
+    +
+  </button>
+
+  <input id="json-import-input" type="file" accept="application/json,.json" class="hidden" onchange="importJSON(event)" />
+
+  <div class="flex min-h-screen">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bento-card border-r flex flex-col transition-all duration-200 -translate-x-full lg:translate-x-0">
+      <div class="px-5 py-5 flex items-center justify-between border-b" style="border-color: var(--border-card);">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('overview')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-slate-950 font-extrabold shadow-lg">₹</div>
+          <div>
+            <div class="font-extrabold text-base leading-none">BharatFinances</div>
+            <div class="text-[10px] opacity-60 mt-0.5">Personal &amp; Tax OS</div>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg opacity-70 hover:opacity-100" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto text-sm">
+        <button data-tab="overview" onclick="switchTab('overview')" class="nav-btn nav-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button data-tab="transactions" onclick="switchTab('transactions')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl opacity-75 hover:opacity-100 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          Transactions
+        </button>
+        <button data-tab="cards" onclick="switchTab('cards')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl opacity-75 hover:opacity-100 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          Cards Vault
+        </button>
+        <button data-tab="networth" onclick="switchTab('networth')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl opacity-75 hover:opacity-100 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
+          Net Worth &amp; Snapshots
+        </button>
+        <button data-tab="planning" onclick="switchTab('planning')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl opacity-75 hover:opacity-100 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Planning &amp; EMIs
+        </button>
+        <button data-tab="tax" onclick="switchTab('tax')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl opacity-75 hover:opacity-100 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+          Tax Calculator
+        </button>
+        <button data-tab="goals" onclick="switchTab('goals')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl opacity-75 hover:opacity-100 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+          Goals
+        </button>
+      </nav>
+
+      <div class="p-3 border-t space-y-1" style="border-color: var(--border-card);">
+        <button onclick="openModal('settings-modal')" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm opacity-80 hover:opacity-100 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Settings
+        </button>
+        <button onclick="openModal('reset-modal')" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm text-rose-400 hover:bg-rose-500/10 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"/></svg>
+          Reset Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bento-card border-b px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden px-2.5 py-1.5 rounded-xl bento-card text-xs font-semibold cursor-pointer">☰</button>
+          <button id="menu-toggle-btn" onclick="toggleMenuBar()" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bento-card text-xs font-semibold cursor-pointer" title="Toggle Menu (Ctrl/Cmd+B)">
+            Hide Menu
+          </button>
+          <input id="global-search" type="text" placeholder="Search... (/)" oninput="renderTransactions()" class="fin-input rounded-xl px-3 py-1.5 text-xs w-36 sm:w-48" />
+        </div>
+
+        <!-- Compact nav strip shown when sidebar is hidden -->
+        <div id="compact-nav" class="hidden items-center gap-1 overflow-x-auto text-xs">
+          <button onclick="switchTab('overview')" class="px-2.5 py-1 rounded-lg hover:bg-sky-400/15 cursor-pointer">Overview</button>
+          <button onclick="switchTab('transactions')" class="px-2.5 py-1 rounded-lg hover:bg-sky-400/15 cursor-pointer">Tx</button>
+          <button onclick="switchTab('cards')" class="px-2.5 py-1 rounded-lg hover:bg-sky-400/15 cursor-pointer">Cards</button>
+          <button onclick="switchTab('networth')" class="px-2.5 py-1 rounded-lg hover:bg-sky-400/15 cursor-pointer">Net Worth</button>
+          <button onclick="switchTab('planning')" class="px-2.5 py-1 rounded-lg hover:bg-sky-400/15 cursor-pointer">Planning</button>
+          <button onclick="switchTab('tax')" class="px-2.5 py-1 rounded-lg hover:bg-sky-400/15 cursor-pointer">Tax</button>
+          <button onclick="switchTab('goals')" class="px-2.5 py-1 rounded-lg hover:bg-sky-400/15 cursor-pointer">Goals</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="togglePrivacy()" class="px-3 py-1.5 rounded-xl bento-card text-xs font-semibold cursor-pointer">
+            <span id="privacy-label">Hide Amounts</span>
+          </button>
+          <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl bento-card text-xs font-semibold cursor-pointer">
+            Theme
+          </button>
+          <span id="last-saved-text" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 tabular-nums">
+            Last saved: --:--:--
+          </span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 space-y-5 max-w-[1440px] w-full mx-auto pb-24">
+        <!-- Storage / Embed Fallback Banner -->
+        <div id="storage-warning-banner" class="hidden rounded-2xl border border-sky-400/35 bg-sky-500/10 px-4 py-2.5 text-xs flex-wrap items-center justify-between gap-2">
+          <div id="storage-warning-text" class="font-semibold text-sky-300">Storage notice</div>
+          <button onclick="openModal('settings-modal')" class="text-xs font-bold text-sky-400 underline cursor-pointer">Export Backup</button>
+        </div>
+
+        <!-- Upcoming Due Alerts Strip -->
+        <div id="due-alerts-strip" class="hidden rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-2.5 text-xs flex-wrap items-center justify-between gap-2">
+          <div id="due-alerts-text" class="font-semibold text-amber-300"></div>
+          <button onclick="switchTab('cards')" class="text-xs font-bold text-amber-400 underline cursor-pointer">Review Cards</button>
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel space-y-5">
+          <!-- Date Filter Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Financial Overview</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filter-mode" onchange="updateFilter()" class="fin-input rounded-xl px-3 py-1.5 text-xs font-semibold">
+                <option value="month-year">Month + Year</option>
+                <option value="month">Month Only</option>
+                <option value="year">Year Only</option>
+                <option value="all">All Time</option>
+              </select>
+              <select id="filter-month" onchange="updateFilter()" class="fin-input rounded-xl px-3 py-1.5 text-xs font-semibold">
+                <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                <option value="10">Oct</option><option value="11">Nov</option><option value="12" selected>Dec</option>
+              </select>
+              <select id="filter-year" onchange="updateFilter()" class="fin-input rounded-xl px-3 py-1.5 text-xs font-semibold">
+                <option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left KPIs -->
+            <div class="lg:col-span-4 space-y-5">
+              <div class="hero-balance-card rounded-3xl p-6">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 dark:text-slate-100">Total Balance / Net Worth</span>
+                  <button onclick="switchTab('networth')" class="px-3 py-1 rounded-full bg-slate-900 dark:bg-sky-400 text-white dark:text-slate-950 text-[11px] font-bold cursor-pointer">Net Worth ↗</button>
+                </div>
+                <div id="hero-networth" class="text-4xl font-extrabold tracking-tight tabular-nums text-slate-950 dark:text-white mt-3">₹0</div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-900/85 dark:text-slate-200/90">
+                  <span id="hero-assets-summary" class="tabular-nums">Assets: ₹0</span>
+                  <span id="hero-liab-summary" class="tabular-nums">Liabilities &amp; CC: ₹0</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="bento-card rounded-3xl p-4">
+                  <div class="text-xs opacity-65">Salary Income</div>
+                  <div id="kpi-income" class="text-xl font-extrabold text-emerald-400 tabular-nums mt-1">₹0</div>
+                  <div id="kpi-income-sub" class="text-[10px] opacity-55 mt-0.5">From transactions</div>
+                </div>
+                <div class="bento-card rounded-3xl p-4">
+                  <div class="text-xs opacity-65">Expenses</div>
+                  <div id="kpi-expense" class="text-xl font-extrabold text-rose-400 tabular-nums mt-1">₹0</div>
+                  <div id="kpi-expense-sub" class="text-[10px] opacity-55 mt-0.5">Excl. SIP investments</div>
+                </div>
+              </div>
+
+              <div class="bento-card rounded-3xl p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs opacity-65">Period Savings</span>
+                  <span id="kpi-savings-rate" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-400/15 text-sky-400 tabular-nums">0%</span>
+                </div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <div id="kpi-savings" class="text-2xl font-extrabold tabular-nums">₹0</div>
+                  <span id="kpi-savings-mom" class="text-[11px] font-bold text-emerald-400 tabular-nums">MoM: 0%</span>
+                </div>
+                <div class="mt-2 pt-2 border-t text-xs flex justify-between" style="border-color: var(--border-card);">
+                  <span class="opacity-65">Yearly Savings</span>
+                  <span id="kpi-yearly-savings" class="font-bold text-emerald-400 tabular-nums">₹0</span>
+                </div>
+              </div>
+
+              <!-- Emergency Fund Runway KPI -->
+              <div class="bento-card rounded-3xl p-5">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold opacity-75">Emergency Fund Runway</span>
+                  <span id="kpi-ef-months" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 tabular-nums">0 mo</span>
+                </div>
+                <div id="kpi-ef-amount" class="text-xl font-extrabold tabular-nums">₹0</div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
+                  <div id="kpi-ef-bar" class="h-full bg-emerald-400 rounded-full transition-all" style="width: 0%"></div>
+                </div>
+                <div id="kpi-ef-sub" class="text-[10px] opacity-60 mt-1">Target: 6 months expenses</div>
+              </div>
+
+              <div class="bento-card rounded-3xl p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-sm font-bold">Top 5 Spending</h3>
+                  <span id="gauge-total" class="text-xs font-bold tabular-nums opacity-75">₹0</span>
+                </div>
+                <div class="h-36 relative"><canvas id="spendingGaugeChart"></canvas></div>
+                <div id="top-spending-legend" class="mt-3 space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Right Analytics, Swipeable Cards & Recent Tx -->
+            <div class="lg:col-span-8 space-y-5">
+              <div class="bento-card rounded-3xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="text-sm font-bold">Budget &amp; Cash Flow</h3>
+                    <p class="text-[11px] opacity-60">Dependent on budgets, income &amp; expenses for active filter</p>
+                  </div>
+                  <button onclick="openTxModal()" class="px-3 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">+ Add Tx</button>
+                </div>
+                <div class="h-56"><canvas id="cashflowChart"></canvas></div>
+              </div>
+
+              <!-- Swipeable Physical Cards Carousel -->
+              <div class="bento-card rounded-3xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-bold">My Cards (Swipe)</h3>
+                  <div class="flex items-center gap-2">
+                    <button onclick="scrollCards(-1)" class="w-7 h-7 rounded-full bento-card text-xs cursor-pointer">‹</button>
+                    <button onclick="scrollCards(1)" class="w-7 h-7 rounded-full bento-card text-xs cursor-pointer">›</button>
+                    <button onclick="switchTab('cards')" class="text-xs font-bold text-sky-400 cursor-pointer">Vault ↗</button>
+                  </div>
+                </div>
+                <div id="overview-cards-carousel" class="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1"></div>
+              </div>
+
+              <div class="bento-card rounded-3xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-bold">Recent Transactions</h3>
+                  <button onclick="switchTab('transactions')" class="text-xs font-bold text-sky-400 cursor-pointer">View All ↗</button>
+                </div>
+                <div id="overview-tx-list" class="space-y-2"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: TRANSACTIONS (Full Filters + Custom Categories) -->
+        <section id="tab-transactions" class="tab-panel hidden space-y-5">
+          <div class="bento-card rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-extrabold">Transactions Ledger</h2>
+                <p class="text-[11px] opacity-60">Filter by date range, type, category, or payment mode</p>
+              </div>
+              <button onclick="openTxModal()" class="px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">+ Add Transaction</button>
+            </div>
+
+            <!-- Advanced Filter Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 p-3 rounded-2xl border" style="border-color: var(--border-card); background: var(--input-bg);">
+              <select id="tx-type-filter" onchange="renderTransactions()" class="fin-input rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+                <option value="all">All Types</option>
+                <option value="income">Income (Credit)</option>
+                <option value="expense">Expense (Debit)</option>
+              </select>
+              <select id="tx-cat-filter" onchange="renderTransactions()" class="fin-input rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="tx-mode-filter" onchange="renderTransactions()" class="fin-input rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+                <option value="all">All Modes</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="UPI">UPI</option>
+                <option value="Net Banking">Net Banking</option>
+                <option value="Cash">Cash</option>
+              </select>
+              <input id="tx-from-date" type="date" onchange="renderTransactions()" class="fin-input rounded-xl px-2.5 py-1.5 text-xs" title="From Date" />
+              <input id="tx-to-date" type="date" onchange="renderTransactions()" class="fin-input rounded-xl px-2.5 py-1.5 text-xs" title="To Date" />
+              <button onclick="clearTxFilters()" class="rounded-xl bento-card text-xs font-semibold hover:text-sky-400 cursor-pointer">Clear Filters</button>
+            </div>
+
+            <!-- Custom Category Manager -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="opacity-65 font-semibold">Custom Category:</span>
+              <input id="new-cat-name" type="text" placeholder="e.g., Pet Care, Travel" class="fin-input rounded-xl px-3 py-1.5 text-xs w-44" />
+              <input id="new-cat-budget" type="number" placeholder="Monthly Budget" class="fin-input rounded-xl px-3 py-1.5 text-xs w-32 tabular-nums" />
+              <button onclick="addCustomCategory()" class="px-3 py-1.5 rounded-xl bg-sky-400/20 text-sky-400 font-bold cursor-pointer">+ Add Category</button>
+            </div>
+
+            <div id="full-tx-list" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CARDS VAULT -->
+        <section id="tab-cards" class="tab-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold">Cards Vault</h2>
+              <p class="text-[11px] opacity-60">Manage Credit Cards, utilization gauge, billing/due dates &amp; mark bills paid</p>
+            </div>
+            <button onclick="openCardModal()" class="px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">+ Add Card</button>
+          </div>
+
+          <!-- Overall Credit Utilization Gauge -->
+          <div class="bento-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs opacity-65 font-semibold">Total Credit Utilization</div>
+              <div id="cc-util-summary" class="text-2xl font-extrabold tabular-nums mt-1">₹0 / ₹0</div>
+              <div id="cc-util-pct" class="text-xs font-bold text-sky-400 mt-0.5">0% used (Keep under 30%)</div>
+            </div>
+            <div class="w-48 h-24 relative"><canvas id="ccUtilGaugeChart"></canvas></div>
+          </div>
+
+          <div id="cards-vault-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- TAB 4: NET WORTH & MONTHLY SNAPSHOTS -->
+        <section id="tab-networth" class="tab-panel hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="bento-card rounded-3xl p-4">
+              <div class="text-xs opacity-65">Total Assets</div>
+              <div id="nw-page-assets" class="text-2xl font-extrabold text-emerald-400 tabular-nums mt-1">₹0</div>
+            </div>
+            <div class="bento-card rounded-3xl p-4">
+              <div class="text-xs opacity-65">Loans &amp; Liabilities</div>
+              <div id="nw-page-liab" class="text-2xl font-extrabold text-rose-400 tabular-nums mt-1">₹0</div>
+            </div>
+            <div class="bento-card rounded-3xl p-4">
+              <div class="text-xs opacity-65">Unpaid CC Dues</div>
+              <div id="nw-page-cc" class="text-2xl font-extrabold text-amber-400 tabular-nums mt-1">₹0</div>
+            </div>
+            <div class="hero-balance-card rounded-3xl p-4">
+              <div class="text-xs font-bold text-slate-900 dark:text-slate-100">Net Worth</div>
+              <div id="nw-page-total" class="text-2xl font-extrabold text-slate-950 dark:text-white tabular-nums mt-1">₹0</div>
+            </div>
+          </div>
+
+          <!-- Assets & Liabilities Cards with MoM Variance + Sparklines -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bento-card rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold">Assets (with MoM Variance)</h3>
+                <button onclick="openAssetModal('asset')" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-bold cursor-pointer">+ Add Asset</button>
+              </div>
+              <div id="assets-list" class="space-y-3"></div>
+            </div>
+            <div class="bento-card rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold">Liabilities</h3>
+                <button onclick="openAssetModal('liability')" class="px-3 py-1 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold cursor-pointer">+ Add Liability</button>
+              </div>
+              <div id="liabilities-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Monthly Asset Snapshots Tracker -->
+          <div class="bento-card rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold">Monthly Net Worth Snapshots</h3>
+                <p class="text-[11px] opacity-60">Record your monthly wealth snapshot to track MoM variance &amp; growth %</p>
+              </div>
+              <button onclick="recordMonthlySnapshot()" class="px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">+ Capture This Month</button>
+            </div>
+            <div class="h-52"><canvas id="snapshotAreaChart"></canvas></div>
+            <div id="snapshots-table" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PLANNING (Insurance, EMIs, Money Lent) -->
+        <section id="tab-planning" class="tab-panel hidden space-y-5">
+          <div class="bento-card rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold">Insurance Renewals</h3>
+              <button onclick="openModal('ins-modal')" class="px-3 py-1 rounded-xl bg-sky-400/15 text-sky-400 text-xs font-bold cursor-pointer">+ Add Policy</button>
+            </div>
+            <div id="insurance-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bento-card rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold">EMIs &amp; Loans</h3>
+                <button onclick="openModal('loan-modal')" class="px-3 py-1 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold cursor-pointer">+ Add Loan</button>
+              </div>
+              <div id="loans-list" class="space-y-2 text-xs"></div>
+            </div>
+            <div class="bento-card rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold">Money Lent (Receivables)</h3>
+                <button onclick="openModal('lent-modal')" class="px-3 py-1 rounded-xl bg-sky-400/15 text-sky-400 text-xs font-bold cursor-pointer">+ Add Record</button>
+              </div>
+              <div id="lent-list" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: TAX CALCULATOR (FY 2026-27) -->
+        <section id="tab-tax" class="tab-panel hidden space-y-5">
+          <div class="bento-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-emerald-400/30">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-emerald-400">FY 2026-27 Recommendation</div>
+              <h2 id="tax-rec-title" class="text-xl font-extrabold mt-0.5">New Regime</h2>
+            </div>
+            <div class="sm:text-right">
+              <div class="text-xs opacity-65">Annual Tax Saved</div>
+              <div id="tax-rec-savings" class="text-2xl font-extrabold text-emerald-400 tabular-nums">₹0</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bento-card rounded-3xl p-5 grid grid-cols-2 gap-3">
+              <div><label class="text-xs opacity-70 block mb-1">Gross Salary</label><input id="t-gross" type="number" oninput="calcTax()" class="fin-input w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+              <div><label class="text-xs opacity-70 block mb-1">Basic Salary</label><input id="t-basic" type="number" oninput="calcTax()" class="fin-input w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+              <div><label class="text-xs opacity-70 block mb-1">HRA Received</label><input id="t-hra" type="number" oninput="calcTax()" class="fin-input w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+              <div><label class="text-xs opacity-70 block mb-1">Rent Paid</label><input id="t-rent" type="number" oninput="calcTax()" class="fin-input w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+              <div><label class="text-xs opacity-70 block mb-1">Section 80C</label><input id="t-80c" type="number" oninput="calcTax()" class="fin-input w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+              <div><label class="text-xs opacity-70 block mb-1">Self NPS 80CCD(1B)</label><input id="t-nps-self" type="number" oninput="calcTax()" class="fin-input w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+              <div><label class="text-xs text-sky-400 block mb-1">Employer NPS</label><input id="t-nps-emp" type="number" oninput="calcTax()" class="fin-input w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+              <div><label class="text-xs opacity-70 block mb-1">Section 80D</label><input id="t-80d" type="number" oninput="calcTax()" class="fin-input w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+            </div>
+            <div class="lg:col-span-7 bento-card rounded-3xl p-5 overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-xs uppercase opacity-60 border-b" style="border-color: var(--border-card);"><th class="py-2 text-left">Metric</th><th class="py-2 text-right text-sky-400">New Regime</th><th class="py-2 text-right text-amber-400">Old Regime</th></tr></thead>
+                <tbody class="divide-y tabular-nums" style="border-color: var(--border-card);">
+                  <tr><td class="py-2">Net Taxable Income</td><td id="nr-taxable" class="py-2 text-right">₹0</td><td id="or-taxable" class="py-2 text-right">₹0</td></tr>
+                  <tr><td class="py-2">Slab Tax</td><td id="nr-slab" class="py-2 text-right">₹0</td><td id="or-slab" class="py-2 text-right">₹0</td></tr>
+                  <tr><td class="py-2">Rebate u/s 87A</td><td id="nr-rebate" class="py-2 text-right text-emerald-400">₹0</td><td id="or-rebate" class="py-2 text-right text-emerald-400">₹0</td></tr>
+                  <tr><td class="py-2">Cess (4%)</td><td id="nr-cess" class="py-2 text-right">₹0</td><td id="or-cess" class="py-2 text-right">₹0</td></tr>
+                  <tr class="font-extrabold text-base"><td class="py-3">Final Payable</td><td id="nr-final" class="py-3 text-right text-sky-400">₹0</td><td id="or-final" class="py-3 text-right text-amber-400">₹0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="tax-tips-box" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- TAB 7: GOALS -->
+        <section id="tab-goals" class="tab-panel hidden space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold">Savings Goals</h2>
+            <button onclick="openGoalModal()" class="px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">+ Add Goal</button>
+          </div>
+          <div id="goals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: Transaction (with Cascading Payment Selector) -->
+  <div id="tx-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="font-bold">Add Transaction</h3><button onclick="closeModal('tx-modal')" class="cursor-pointer">✕</button></div>
+      <input id="m-tx-desc" placeholder="Description" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <select id="m-tx-type" class="fin-input rounded-xl px-3 py-2 text-sm"><option value="expense">Expense</option><option value="income">Income</option></select>
+        <input id="m-tx-amount" type="number" placeholder="Amount" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <select id="m-tx-cat" class="fin-input rounded-xl px-3 py-2 text-sm"></select>
+        <select id="m-tx-mode" onchange="updatePaymentInstruments()" class="fin-input rounded-xl px-3 py-2 text-sm">
+          <option value="UPI">UPI</option>
+          <option value="Credit Card">Credit Card</option>
+          <option value="Debit Card">Debit Card</option>
+          <option value="Net Banking">Net Banking</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </div>
+      <div id="m-tx-instrument-wrap">
+        <label class="text-[11px] opacity-65 block mb-1">Select Account / Card / UPI App</label>
+        <select id="m-tx-instrument" class="fin-input w-full rounded-xl px-3 py-2 text-sm"></select>
+      </div>
+      <input id="m-tx-date" type="date" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <button onclick="saveTx()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Transaction</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Card -->
+  <div id="card-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="font-bold">Add Credit Card</h3><button onclick="closeModal('card-modal')" class="cursor-pointer">✕</button></div>
+      <input id="m-c-name" placeholder="Card Name (e.g., HDFC Millennia)" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="m-c-last4" maxlength="4" placeholder="Last 4 digits" class="fin-input rounded-xl px-3 py-2 text-sm" />
+        <select id="m-c-network" class="fin-input rounded-xl px-3 py-2 text-sm"><option>VISA</option><option>Mastercard</option><option>RuPay</option></select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="m-c-limit" type="number" placeholder="Credit Limit" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+        <input id="m-c-due" type="number" placeholder="Current Due" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="m-c-bill-day" type="number" min="1" max="31" placeholder="Billing Day (1-31)" class="fin-input rounded-xl px-3 py-2 text-sm" />
+        <input id="m-c-due-day" type="number" min="1" max="31" placeholder="Due Day (1-31)" class="fin-input rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="text-xs opacity-70 block mb-1">Optional Card Background Image (auto-compressed)</label>
+        <input type="file" accept="image/*" onchange="handleCardImageUpload(event)" class="text-xs w-full" />
+        <input id="m-c-img-data" type="hidden" />
+      </div>
+      <button onclick="saveCard()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Card</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Asset / Liability -->
+  <div id="asset-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 space-y-3">
+      <div class="flex justify-between items-center"><h3 id="asset-modal-title" class="font-bold">Add Item</h3><button onclick="closeModal('asset-modal')" class="cursor-pointer">✕</button></div>
+      <input id="m-a-kind" type="hidden" />
+      <input id="m-a-name" placeholder="Name" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="m-a-val" type="number" placeholder="Current Value" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+        <input id="m-a-prev" type="number" placeholder="Last Month Value" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+      </div>
+      <button onclick="saveAssetItem()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Insurance -->
+  <div id="ins-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="font-bold">Add Insurance Policy</h3><button onclick="closeModal('ins-modal')" class="cursor-pointer">✕</button></div>
+      <input id="m-i-name" placeholder="Policy Name" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <input id="m-i-nominee" placeholder="Nominee" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="m-i-premium" type="number" placeholder="Annual Premium" class="fin-input rounded-xl px-3 py-2 text-sm" />
+        <input id="m-i-due" type="date" class="fin-input rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <input id="m-i-url" placeholder="https://policy-doc-link" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <button onclick="saveInsurance()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Policy</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Loan / EMI -->
+  <div id="loan-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="font-bold">Add EMI / Loan</h3><button onclick="closeModal('loan-modal')" class="cursor-pointer">✕</button></div>
+      <input id="m-l-name" placeholder="Loan Name" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="m-l-bal" type="number" placeholder="Balance" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+        <input id="m-l-emi" type="number" placeholder="Monthly EMI" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+      </div>
+      <button onclick="saveLoan()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Loan</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Money Lent -->
+  <div id="lent-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="font-bold">Add Money Lent</h3><button onclick="closeModal('lent-modal')" class="cursor-pointer">✕</button></div>
+      <input id="m-le-person" placeholder="Person Name" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="m-le-amt" type="number" placeholder="Amount Lent" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+        <input id="m-le-ret" type="number" placeholder="Returned" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+      </div>
+      <input id="m-le-date" type="date" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <button onclick="saveLent()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Record</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Goal -->
+  <div id="goal-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="font-bold">Goal</h3><button onclick="closeModal('goal-modal')" class="cursor-pointer">✕</button></div>
+      <input id="m-g-id" type="hidden" />
+      <input id="m-g-name" placeholder="Goal Name" class="fin-input w-full rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="m-g-saved" type="number" placeholder="Saved" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+        <input id="m-g-target" type="number" placeholder="Target" class="fin-input rounded-xl px-3 py-2 text-sm tabular-nums" />
+      </div>
+      <button onclick="saveGoal()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Goal</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings -->
+  <div id="settings-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bento-card w-full max-w-lg rounded-3xl p-6 space-y-4">
+      <div class="flex justify-between items-center"><h3 class="font-bold text-base">Settings &amp; Deployment</h3><button onclick="closeModal('settings-modal')" class="cursor-pointer">✕</button></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="exportJSON()" class="py-2 rounded-xl bento-card text-xs font-semibold cursor-pointer">Export JSON Backup</button>
+        <button onclick="document.getElementById('json-import-input').click()" class="py-2 rounded-xl bento-card text-xs font-semibold cursor-pointer">Import JSON Backup</button>
+      </div>
+      <div class="pt-3 border-t space-y-2" style="border-color: var(--border-card);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">GitHub Pages &amp; Google Sites Checklist</span>
+          <button onclick="copyDeployChecklist()" class="px-2.5 py-1 rounded-lg bg-sky-400/15 text-sky-400 text-[11px] font-bold cursor-pointer">Copy Checklist</button>
+        </div>
+        <pre id="deploy-checklist" class="text-[11px] leading-relaxed p-3 rounded-xl overflow-x-auto opacity-85" style="background: var(--input-bg); border: 1px solid var(--border-card);">1. Rename file to index.html at repo root.
+2. Push to GitHub & enable Pages (Settings → Pages → main / root).
+3. In Google Sites: Insert → Embed → By URL (or embed with ?embed=1).
+4. Export JSON monthly; note sandboxed iframes may block storage.</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Reset -->
+  <div id="reset-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-sm rounded-3xl p-6 space-y-3 text-center">
+      <h3 class="font-bold text-base">Reset Data</h3>
+      <p class="text-xs opacity-70">Choose whether to restore demo records or wipe everything clean.</p>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="resetToDemo()" class="py-2 rounded-xl bg-sky-400/15 text-sky-400 text-xs font-bold cursor-pointer">Restore Demo</button>
+        <button onclick="wipeFresh()" class="py-2 rounded-xl bg-rose-500/20 text-rose-400 text-xs font-bold cursor-pointer">Wipe Fresh</button>
+      </div>
+      <button onclick="closeModal('reset-modal')" class="text-xs opacity-60 cursor-pointer pt-1">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bharatfinances_v2';
+    let lastRestoreBackup = null;
+    let resizeTimer = null;
+    let gaugeChart = null;
+    let cashflowChart = null;
+    let ccUtilChart = null;
+    let snapshotChart = null;
+
+    const DEMO_STATE = {
+      theme: 'dark',
+      hideAmounts: false,
+      menuHidden: false,
+      lastSaved: '--:--:--',
+      profile: { name: 'Arjun', currency: '₹', cityType: 'metro' },
+      filter: { mode: 'month-year', month: '12', year: '2026' },
+      categories: ['Salary', 'Housing & Rent', 'Food & Dining', 'Lifestyle & Gym', 'Transit & Bike', 'Investments (SIP)', 'Other'],
+      budgets: { 'Housing & Rent': 18000, 'Food & Dining': 9000, 'Lifestyle & Gym': 5000, 'Transit & Bike': 4000 },
+      debitCards: ['HDFC Debit •••• 1122', 'ICICI Debit •••• 3344'],
+      upiApps: ['GPay (HDFC)', 'PhonePe (ICICI)', 'CRED UPI'],
+      bankAccounts: ['HDFC Net Banking', 'ICICI Net Banking'],
+      assets: [
+        { id: 1, name: 'Savings Account', value: 180000, prevValue: 165000, history: [130000, 145000, 155000, 165000, 180000] },
+        { id: 2, name: 'EPF & PPF', value: 460000, prevValue: 448000, history: [410000, 422000, 435000, 448000, 460000] },
+        { id: 3, name: 'Mutual Funds (SIP)', value: 520000, prevValue: 485000, history: [400000, 430000, 460000, 485000, 520000] },
+        { id: 4, name: 'Stocks & Gold', value: 200000, prevValue: 192000, history: [170000, 178000, 185000, 192000, 200000] }
+      ],
+      liabilities: [{ id: 101, name: 'Bike Loan', value: 35000, prevValue: 38500 }],
+      snapshots: [
+        { month: 'Aug 2026', netWorth: 1065000 },
+        { month: 'Sep 2026', netWorth: 1130000 },
+        { month: 'Oct 2026', netWorth: 1192000 },
+        { month: 'Nov 2026', netWorth: 1245000 },
+        { month: 'Dec 2026', netWorth: 1306300 }
+      ],
+      cards: [
+        { id: 1, name: 'HDFC Millennia', last4: '7954', network: 'VISA', limit: 150000, due: 14500, billDay: 15, dueDay: 29, img: '' },
+        { id: 2, name: 'ICICI Amazon Pay', last4: '4412', network: 'Mastercard', limit: 120000, due: 4200, billDay: 18, dueDay: 5, img: '' }
+      ],
+      transactions: [
+        { id: 1, desc: 'Monthly Salary Credit', category: 'Salary', type: 'income', mode: 'Net Banking', instrument: 'HDFC Net Banking', amount: 89000, date: '2026-12-01' },
+        { id: 2, desc: '1BHK Apartment Rent', category: 'Housing & Rent', type: 'expense', mode: 'UPI', instrument: 'GPay (HDFC)', amount: 18000, date: '2026-12-02' },
+        { id: 3, desc: 'Nifty 50 Index SIP', category: 'Investments (SIP)', type: 'expense', mode: 'Net Banking', instrument: 'HDFC Net Banking', amount: 30000, date: '2026-12-05' },
+        { id: 4, desc: 'Groceries & Dining', category: 'Food & Dining', type: 'expense', mode: 'Credit Card', instrument: 'HDFC Millennia •••• 7954', amount: 8200, date: '2026-12-10' },
+        { id: 5, desc: 'Gym & OTT', category: 'Lifestyle & Gym', type: 'expense', mode: 'Credit Card', instrument: 'ICICI Amazon Pay •••• 4412', amount: 3500, date: '2026-12-14' },
+        { id: 6, desc: 'Bike Fuel', category: 'Transit & Bike', type: 'expense', mode: 'UPI', instrument: 'PhonePe (ICICI)', amount: 2800, date: '2026-12-18' }
+      ],
+      insurances: [
+        { id: 1, name: 'Term Life Cover', nominee: 'Parents', premium: 12000, dueDate: '2027-03-15', endDate: '2058-03-15', docUrl: '' }
+      ],
+      loans: [{ id: 1, name: 'Bike Loan', balance: 35000, emi: 3500 }],
+      lent: [{ id: 1, person: 'Rahul', amount: 10000, returned: 4000, expectedDate: '2027-01-31' }],
+      tax: { gross: 1260000, basic: 504000, hra: 201600, rent: 216000, sec80c: 120000, npsSelf: 0, npsEmp: 0, sec80d: 18000 },
+      goals: [
+        { id: 1, name: 'Emergency Fund', saved: 270000, target: 360000 },
+        { id: 2, name: 'Europe Trip', saved: 120000, target: 300000 }
+      ]
+    };
+
+    const EMPTY_STATE = {
+      ...JSON.parse(JSON.stringify(DEMO_STATE)),
+      assets: [], liabilities: [], snapshots: [], cards: [], transactions: [], insurances: [], loans: [], lent: [], goals: [],
+      tax: { gross: 0, basic: 0, hra: 0, rent: 0, sec80c: 0, npsSelf: 0, npsEmp: 0, sec80d: 0 }
+    };
+
+    let state = loadState();
+
+    function escapeHTML(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function safeHttpUrl(url) {
+      const trimmed = String(url || '').trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+      } catch { return ''; }
+    }
+
+    function showStorageWarning(msg) {
+      const banner = document.getElementById('storage-warning-banner');
+      const text = document.getElementById('storage-warning-text');
+      if (banner && text) {
+        text.textContent = msg;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden'); el.classList.add('flex');
+      setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2200);
+    }
+
+    function fmt(val) {
+      if (state.hideAmounts) return '••••••';
+      return (state.profile.currency || '₹') + Math.round(Number(val) || 0).toLocaleString('en-IN');
+    }
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              ...JSON.parse(JSON.stringify(DEMO_STATE)),
+              ...parsed,
+              profile: { ...DEMO_STATE.profile, ...(parsed.profile || {}) },
+              filter: { ...DEMO_STATE.filter, ...(parsed.filter || {}) },
+              tax: { ...DEMO_STATE.tax, ...(parsed.tax || {}) }
+            };
+          }
+        }
+      } catch {
+        setTimeout(() => showStorageWarning('Browser storage is blocked or unavailable. Changes stay in memory until you export JSON.'), 0);
+      }
+      return JSON.parse(JSON.stringify(DEMO_STATE));
+    }
+
+    function persist() {
+      state.lastSaved = new Date().toLocaleTimeString('en-IN', { hour12: false });
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        const quota = e && (e.name === 'QuotaExceededError' || e.code === 22);
+        showStorageWarning(quota ? 'Storage quota exceeded. Remove/compress a card image or export JSON.' : 'Memory-only save active.');
+      }
+      const badge = document.getElementById('last-saved-text');
+      if (badge) badge.textContent = `Last saved: ${state.lastSaved}`;
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function getTopOpenModalId() {
+      const ids = ['reset-modal', 'settings-modal', 'goal-modal', 'lent-modal', 'loan-modal', 'ins-modal', 'asset-modal', 'card-modal', 'tx-modal'];
+      return ids.find(id => !document.getElementById(id).classList.contains('hidden')) || null;
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('nav-active', b.dataset.tab === id);
+        b.classList.toggle('opacity-75', b.dataset.tab !== id);
+      });
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      if (id === 'overview' || id === 'cards' || id === 'networth') recalcAll();
+    }
+
+    function toggleMobileSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+    function toggleMenuBar() { state.menuHidden = !state.menuHidden; applyMenuVisibility(); persist(); }
+    function applyMenuVisibility() {
+      const sb = document.getElementById('sidebar');
+      const cn = document.getElementById('compact-nav');
+      const btn = document.getElementById('menu-toggle-btn');
+      if (state.menuHidden) {
+        sb.classList.add('lg:hidden');
+        cn.classList.remove('hidden'); cn.classList.add('flex');
+        btn.textContent = 'Show Menu';
+      } else {
+        sb.classList.remove('lg:hidden');
+        cn.classList.add('hidden'); cn.classList.remove('flex');
+        btn.textContent = 'Hide Menu';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      persist(); recalcAll();
+    }
+    function togglePrivacy() {
+      state.hideAmounts = !state.hideAmounts;
+      document.getElementById('privacy-label').textContent = state.hideAmounts ? 'Show Amounts' : 'Hide Amounts';
+      persist(); recalcAll();
+    }
+
+    function updateFilter() {
+      state.filter.mode = document.getElementById('filter-mode').value;
+      state.filter.month = document.getElementById('filter-month').value;
+      state.filter.year = document.getElementById('filter-year').value;
+      persist(); recalcAll();
+    }
+
+    function getFilteredTx() {
+      const { mode, month, year } = state.filter;
+      return state.transactions.filter(t => {
+        if (!t.date) return true;
+        const [y, m] = t.date.split('-');
+        if (mode === 'month-year') return y === year && m === month;
+        if (mode === 'month') return m === month;
+        if (mode === 'year') return y === year;
+        return true;
+      });
+    }
+
+    function clearTxFilters() {
+      document.getElementById('tx-type-filter').value = 'all';
+      document.getElementById('tx-cat-filter').value = 'all';
+      document.getElementById('tx-mode-filter').value = 'all';
+      document.getElementById('tx-from-date').value = '';
+      document.getElementById('tx-to-date').value = '';
+      document.getElementById('global-search').value = '';
+      renderTransactions();
+    }
+
+    function populateCategoryDropdowns() {
+      const cats = state.categories || DEMO_STATE.categories;
+      const filterEl = document.getElementById('tx-cat-filter');
+      const prev = filterEl.value;
+      filterEl.innerHTML = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      filterEl.value = prev || 'all';
+      const modalEl = document.getElementById('m-tx-cat');
+      if (modalEl) modalEl.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+    }
+
+    function addCustomCategory() {
+      const name = document.getElementById('new-cat-name').value.trim();
+      const bud = Number(document.getElementById('new-cat-budget').value) || 0;
+      if (!name) return toast('Enter a category name');
+      if (!state.categories.includes(name)) state.categories.push(name);
+      if (bud > 0) state.budgets[name] = bud;
+      document.getElementById('new-cat-name').value = '';
+      document.getElementById('new-cat-budget').value = '';
+      populateCategoryDropdowns(); persist(); recalcAll(); toast('Category added');
+    }
+
+    function updatePaymentInstruments() {
+      const mode = document.getElementById('m-tx-mode').value;
+      const wrap = document.getElementById('m-tx-instrument-wrap');
+      const sel = document.getElementById('m-tx-instrument');
+      let opts = [];
+      if (mode === 'Credit Card') opts = state.cards.map(c => `${c.name} •••• ${c.last4}`);
+      else if (mode === 'Debit Card') opts = state.debitCards || [];
+      else if (mode === 'UPI') opts = state.upiApps || [];
+      else if (mode === 'Net Banking') opts = state.bankAccounts || [];
+      if (opts.length) {
+        wrap.classList.remove('hidden');
+        sel.innerHTML = opts.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('');
+      } else {
+        wrap.classList.add('hidden');
+        sel.innerHTML = '';
+      }
+    }
+
+    function scrollCards(dir) {
+      document.getElementById('overview-cards-carousel').scrollBy({ left: dir * 280, behavior: 'smooth' });
+    }
+
+    function renderSparklineSVG(arr, positive) {
+      if (!arr || arr.length < 2) return '';
+      const min = Math.min(...arr), max = Math.max(...arr);
+      const range = max - min || 1;
+      const w = 96, h = 28;
+      const pts = arr.map((v, i) => `${(i / (arr.length - 1)) * w},${h - ((v - min) / range) * (h - 4) - 2}`).join(' ');
+      const stroke = positive ? '#34d399' : '#fb7185';
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="shrink-0 overflow-visible"><polyline fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+    }
+
+    function checkDueAlerts() {
+      const todayDay = new Date().getDate();
+      const dueCards = state.cards.filter(c => c.due > 0 && c.dueDay && Math.abs(c.dueDay - todayDay) <= 7);
+      const strip = document.getElementById('due-alerts-strip');
+      if (dueCards.length) {
+        document.getElementById('due-alerts-text').textContent = `Upcoming card bill due: ${dueCards.map(c => `${c.name} (${fmt(c.due)} on day ${c.dueDay})`).join(', ')}`;
+        strip.classList.remove('hidden'); strip.classList.add('flex');
+      } else {
+        strip.classList.add('hidden'); strip.classList.remove('flex');
+      }
+    }
+
+    function recalcAll() {
+      populateCategoryDropdowns();
+      const totalAssets = state.assets.reduce((s, a) => s + (Number(a.value) || 0), 0);
+      const totalLoans = state.liabilities.reduce((s, l) => s + (Number(l.value) || 0), 0);
+      const totalCCDue = state.cards.reduce((s, c) => s + (Number(c.due) || 0), 0);
+      const netWorth = totalAssets - totalLoans - totalCCDue;
+
+      document.getElementById('hero-networth').textContent = fmt(netWorth);
+      document.getElementById('hero-assets-summary').textContent = `Assets: ${fmt(totalAssets)}`;
+      document.getElementById('hero-liab-summary').textContent = `Liabilities & CC: ${fmt(totalLoans + totalCCDue)}`;
+
+      const filteredTx = getFilteredTx();
+      const income = filteredTx.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const expense = filteredTx.filter(t => t.type === 'expense' && t.category !== 'Investments (SIP)').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const savings = income - expense;
+      const rate = income > 0 ? (savings / income) * 100 : 0;
+
+      const yrTx = state.transactions.filter(t => (t.date || '').startsWith(state.filter.year));
+      const yrInc = yrTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const yrExp = yrTx.filter(t => t.type === 'expense' && t.category !== 'Investments (SIP)').reduce((s, t) => s + t.amount, 0);
+
+      document.getElementById('kpi-income').textContent = fmt(income);
+      document.getElementById('kpi-expense').textContent = fmt(expense);
+      document.getElementById('kpi-savings').textContent = fmt(savings);
+      document.getElementById('kpi-savings-rate').textContent = `${rate.toFixed(1)}%`;
+      document.getElementById('kpi-yearly-savings').textContent = fmt(yrInc - yrExp);
+
+      // MoM savings % from snapshots
+      const snaps = state.snapshots || [];
+      let momTxt = 'MoM: —';
+      if (snaps.length >= 2) {
+        const cur = snaps[snaps.length - 1].netWorth, prev = snaps[snaps.length - 2].netWorth;
+        const pct = prev ? ((cur - prev) / prev) * 100 : 0;
+        momTxt = `NW MoM: ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+      }
+      document.getElementById('kpi-savings-mom').textContent = momTxt;
+
+      // Emergency fund runway
+      const efGoal = state.goals.find(g => g.name.toLowerCase().includes('emergency'));
+      const efAmt = efGoal ? efGoal.saved : 0;
+      const monthlyExp = expense > 0 ? expense : 35000;
+      const months = efAmt / monthlyExp;
+      document.getElementById('kpi-ef-amount').textContent = fmt(efAmt);
+      document.getElementById('kpi-ef-months').textContent = `${months.toFixed(1)} mo`;
+      document.getElementById('kpi-ef-bar').style.width = `${Math.min(100, (months / 6) * 100)}%`;
+
+      checkDueAlerts();
+      renderTransactions();
+      renderCards();
+      renderNetWorth(totalAssets, totalLoans, totalCCDue, netWorth);
+      renderPlanningTab();
+      renderGoals();
+      renderCharts(filteredTx);
+      calcTax();
+    }
+
+    function renderTransactions() {
+      const q = (document.getElementById('global-search').value || '').toLowerCase();
+      const typeF = document.getElementById('tx-type-filter')?.value || 'all';
+      const catF = document.getElementById('tx-cat-filter')?.value || 'all';
+      const modeF = document.getElementById('tx-mode-filter')?.value || 'all';
+      const fromD = document.getElementById('tx-from-date')?.value || '';
+      const toD = document.getElementById('tx-to-date')?.value || '';
+
+      const filteredTx = getFilteredTx().filter(t => {
+        if (typeF !== 'all' && t.type !== typeF) return false;
+        if (catF !== 'all' && t.category !== catF) return false;
+        if (modeF !== 'all' && t.mode !== modeF) return false;
+        if (fromD && t.date < fromD) return false;
+        if (toD && t.date > toD) return false;
+        return (t.desc + ' ' + t.category + ' ' + t.mode + ' ' + (t.instrument || '')).toLowerCase().includes(q);
+      });
+
+      const txRow = t => `
+        <div class="flex items-center justify-between p-2.5 rounded-2xl border" style="border-color: var(--border-card); background: var(--input-bg);">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate">${escapeHTML(t.desc)}</div>
+            <div class="text-[10px] opacity-60">${escapeHTML(t.date)} • ${escapeHTML(t.category)} • ${escapeHTML(t.mode)}${t.instrument ? ' (' + escapeHTML(t.instrument) + ')' : ''}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-bold tabular-nums ${t.type === 'income' ? 'text-emerald-400' : ''}">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</span>
+            <button onclick="deleteTx(${t.id})" class="text-rose-400 text-xs cursor-pointer" title="Delete">✕</button>
+          </div>
+        </div>`;
+
+      document.getElementById('overview-tx-list').innerHTML = filteredTx.length ? filteredTx.slice(0, 6).map(txRow).join('') : '<div class="text-xs opacity-50 py-6 text-center">No transactions in period.</div>';
+      document.getElementById('full-tx-list').innerHTML = filteredTx.length ? filteredTx.map(txRow).join('') : '<div class="text-xs opacity-50 py-6 text-center">No matching transactions.</div>';
+    }
+
+    function renderCards() {
+      const totalDue = state.cards.reduce((s, c) => s + (Number(c.due) || 0), 0);
+      const totalLim = state.cards.reduce((s, c) => s + (Number(c.limit) || 0), 0);
+      const utilPct = totalLim > 0 ? Math.min(100, (totalDue / totalLim) * 100) : 0;
+      document.getElementById('cc-util-summary').textContent = `${fmt(totalDue)} / ${fmt(totalLim)}`;
+      document.getElementById('cc-util-pct').textContent = `${utilPct.toFixed(1)}% utilized (Recommended < 30%)`;
+
+      if (ccUtilChart) ccUtilChart.destroy();
+      const ccCtx = document.getElementById('ccUtilGaugeChart');
+      if (ccCtx) {
+        ccUtilChart = new Chart(ccCtx.getContext('2d'), {
+          type: 'doughnut',
+          data: { datasets: [{ data: [utilPct, Math.max(0, 100 - utilPct)], backgroundColor: [utilPct > 30 ? '#fb7185' : '#38bdf8', 'rgba(148,163,184,0.2)'], borderWidth: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, rotation: -90, circumference: 180, cutout: '76%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+        });
+      }
+
+      const carousel = document.getElementById('overview-cards-carousel');
+      carousel.innerHTML = state.cards.map(c => `
+        <div class="physical-card snap-start shrink-0 w-72 rounded-2xl p-4 text-white flex flex-col justify-between relative overflow-hidden" ${c.img ? `style="background-image:url('${c.img}');background-size:cover;background-position:center;"` : ''}>
+          <div class="flex justify-between items-center"><span class="text-xs font-extrabold tracking-widest">${escapeHTML(c.network)}</span><span class="text-[11px] opacity-80">•••• ${escapeHTML(c.last4)}</span></div>
+          <div>
+            <div class="text-sm font-bold">${escapeHTML(c.name)}</div>
+            <div class="text-xs opacity-85 tabular-nums mt-0.5">Due: ${fmt(c.due)} / ${fmt(c.limit)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('cards-vault-grid').innerHTML = state.cards.map(c => `
+        <div class="physical-card rounded-3xl overflow-hidden relative flex flex-col justify-end" ${c.img ? `style="background-image:url('${c.img}');background-size:cover;background-position:center;"` : ''}>
+          <div class="bg-white/85 backdrop-blur-md text-black p-4 space-y-1.5">
+            <div class="flex justify-between items-center"><span class="font-extrabold text-sm">${escapeHTML(c.name)}</span><span class="text-[11px] font-bold">${escapeHTML(c.network)}</span></div>
+            <div class="text-xs font-semibold tabular-nums">•••• ${escapeHTML(c.last4)} &bull; Limit: ${fmt(c.limit)}</div>
+            <div class="text-[10px] font-semibold opacity-75">Bill day: ${c.billDay || '—'} &bull; Due day: ${c.dueDay || '—'}</div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-xs font-bold text-rose-700 tabular-nums">Due: ${fmt(c.due)}</span>
+              <div class="flex gap-2">
+                ${c.due > 0 ? `<button onclick="markCardPaid(${c.id})" class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Mark Paid</button>` : '<span class="text-[10px] font-bold text-emerald-700">Paid</span>'}
+                <button onclick="deleteCard(${c.id})" class="text-[10px] font-bold text-rose-700 cursor-pointer">Del</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderNetWorth(tA, tL, tCC, nw) {
+      document.getElementById('nw-page-assets').textContent = fmt(tA);
+      document.getElementById('nw-page-liab').textContent = fmt(tL);
+      document.getElementById('nw-page-cc').textContent = fmt(tCC);
+      document.getElementById('nw-page-total').textContent = fmt(nw);
+
+      document.getElementById('assets-list').innerHTML = state.assets.map(a => {
+        const diff = (Number(a.value) || 0) - (Number(a.prevValue) || Number(a.value) || 0);
+        const pct = a.prevValue ? (diff / a.prevValue) * 100 : 0;
+        const pos = diff >= 0;
+        return `<div class="p-3 rounded-2xl border flex items-center justify-between gap-2" style="border-color: var(--border-card); background: var(--input-bg);">
+          <div>
+            <div class="text-sm font-semibold">${escapeHTML(a.name)}</div>
+            <div class="text-[11px] font-semibold ${pos ? 'text-emerald-400' : 'text-rose-400'} tabular-nums">${pos ? '+' : ''}${fmt(diff)} (${pos ? '+' : ''}${pct.toFixed(1)}% MoM)</div>
+          </div>
+          <div class="flex items-center gap-3">
+            ${renderSparklineSVG(a.history, pos)}
+            <span class="text-sm font-bold text-emerald-400 tabular-nums">${fmt(a.value)}</span>
+            <button onclick="deleteAsset('asset',${a.id})" class="text-rose-400 text-xs cursor-pointer">✕</button>
+          </div>
+        </div>`;
+      }).join('') || '<div class="text-xs opacity-50">No assets yet.</div>';
+
+      document.getElementById('liabilities-list').innerHTML = state.liabilities.map(l => `
+        <div class="flex justify-between items-center p-3 rounded-2xl border" style="border-color: var(--border-card); background: var(--input-bg);">
+          <span class="text-sm font-semibold">${escapeHTML(l.name)}</span>
+          <div class="flex items-center gap-3"><span class="text-sm font-bold text-rose-400 tabular-nums">${fmt(l.value)}</span><button onclick="deleteAsset('liability',${l.id})" class="text-rose-400 text-xs cursor-pointer">✕</button></div>
+        </div>`).join('') || '<div class="text-xs opacity-50">Zero liabilities!</div>';
+
+      // Snapshots table & area chart
+      const snaps = state.snapshots || [];
+      document.getElementById('snapshots-table').innerHTML = snaps.map((s, idx) => {
+        const prev = idx > 0 ? snaps[idx - 1].netWorth : s.netWorth;
+        const diff = s.netWorth - prev;
+        const pct = prev ? (diff / prev) * 100 : 0;
+        return `<div class="p-3 rounded-2xl border" style="border-color: var(--border-card); background: var(--input-bg);">
+          <div class="text-[11px] opacity-60">${escapeHTML(s.month)}</div>
+          <div class="text-base font-extrabold tabular-nums mt-0.5">${fmt(s.netWorth)}</div>
+          ${idx > 0 ? `<div class="text-[10px] font-bold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'} tabular-nums">${diff >= 0 ? '+' : ''}${fmt(diff)} (${pct.toFixed(1)}%)</div>` : '<div class="text-[10px] opacity-50">Baseline</div>'}
+        </div>`;
+      }).join('');
+
+      if (snapshotChart) snapshotChart.destroy();
+      const sCtx = document.getElementById('snapshotAreaChart');
+      if (sCtx && snaps.length) {
+        const isDark = state.theme === 'dark';
+        snapshotChart = new Chart(sCtx.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: snaps.map(s => s.month),
+            datasets: [{ label: 'Net Worth', data: snaps.map(s => s.netWorth), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.16)', fill: true, tension: 0.35 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false }, ticks: { color: isDark ? '#cbd5e1' : '#334155' } },
+              y: { grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)' }, ticks: { color: isDark ? '#cbd5e1' : '#334155' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    function recordMonthlySnapshot() {
+      const tA = state.assets.reduce((s, a) => s + (Number(a.value) || 0), 0);
+      const tL = state.liabilities.reduce((s, l) => s + (Number(l.value) || 0), 0);
+      const tCC = state.cards.reduce((s, c) => s + (Number(c.due) || 0), 0);
+      const nw = tA - tL - tCC;
+      const lbl = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      const idx = state.snapshots.findIndex(s => s.month === lbl);
+      if (idx > -1) state.snapshots[idx].netWorth = nw;
+      else state.snapshots.push({ month: lbl, netWorth: nw });
+      persist(); recalcAll(); toast('Snapshot captured');
+    }
+
+    function renderPlanningTab() {
+      document.getElementById('insurance-list').innerHTML = state.insurances.map(i => {
+        const safeUrl = safeHttpUrl(i.docUrl);
+        return `<div class="p-4 rounded-2xl border space-y-1" style="border-color: var(--border-card); background: var(--input-bg);"><div class="flex justify-between"><span class="font-bold text-sm">${escapeHTML(i.name)}</span><span class="text-xs font-bold text-sky-400 tabular-nums">${fmt(i.premium)}/yr</span></div><div class="text-xs opacity-75">Nominee: ${escapeHTML(i.nominee || '—')} &bull; Due: ${escapeHTML(i.dueDate || '—')}</div>${safeUrl ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-400 underline inline-block pt-1">Policy Document ↗</a>` : ''}</div>`;
+      }).join('') || '<div class="text-xs opacity-50">No policies added.</div>';
+
+      document.getElementById('loans-list').innerHTML = state.loans.map(l => `<div class="p-3 rounded-2xl border flex justify-between" style="border-color: var(--border-card); background: var(--input-bg);"><span>${escapeHTML(l.name)} (EMI ${fmt(l.emi)})</span><span class="font-bold text-rose-400 tabular-nums">${fmt(l.balance)}</span></div>`).join('') || 'No loans.';
+      document.getElementById('lent-list').innerHTML = state.lent.map(l => `<div class="p-3 rounded-2xl border flex justify-between" style="border-color: var(--border-card); background: var(--input-bg);"><span>${escapeHTML(l.person)} ${l.expectedDate ? '• Due ' + escapeHTML(l.expectedDate) : ''}</span><span class="font-bold text-sky-400 tabular-nums">${fmt(l.returned)} / ${fmt(l.amount)}</span></div>`).join('') || 'No receivables.';
+    }
+
+    function renderGoals() {
+      document.getElementById('goals-grid').innerHTML = state.goals.map(g => {
+        const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+        return `<div class="bento-card rounded-3xl p-5 space-y-2">
+          <div class="flex justify-between items-center"><span class="font-bold text-sm">${escapeHTML(g.name)}</span><div class="flex gap-2"><button onclick="openGoalModal(${g.id})" class="text-sky-400 text-xs cursor-pointer">Edit</button><button onclick="deleteGoal(${g.id})" class="text-rose-400 text-xs cursor-pointer">✕</button></div></div>
+          <div class="text-xs opacity-75 tabular-nums">${fmt(g.saved)} / ${fmt(g.target)} (${pct}%)</div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-sky-400" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('') || '<div class="text-xs opacity-50">No goals yet.</div>';
+    }
+
+    function renderCharts(filteredTx) {
+      const catMap = {};
+      filteredTx.filter(t => t.type === 'expense' && t.category !== 'Investments (SIP)').forEach(t => {
+        catMap[t.category] = (catMap[t.category] || 0) + t.amount;
+      });
+      const sorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const total = sorted.reduce((s, [, v]) => s + v, 0) || 1;
+      const colors = ['#38bdf8', '#a78bfa', '#fbbf24', '#f472b6', '#34d399'];
+
+      document.getElementById('gauge-total').textContent = fmt(total === 1 && !sorted.length ? 0 : total);
+      document.getElementById('top-spending-legend').innerHTML = sorted.map(([c, v], i) => `<div class="flex justify-between"><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:${colors[i]}"></span>${escapeHTML(c)}</span><span class="font-bold tabular-nums">${Math.round((v / total) * 100)}%</span></div>`).join('');
+
+      if (gaugeChart) gaugeChart.destroy();
+      gaugeChart = new Chart(document.getElementById('spendingGaugeChart').getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: sorted.map(x => x[0]), datasets: [{ data: sorted.map(x => x[1]), backgroundColor: colors, borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, rotation: -90, circumference: 180, cutout: '74%', plugins: { legend: { display: false } } }
+      });
+
+      const isDark = state.theme === 'dark';
+      const inc = filteredTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = filteredTx.filter(t => t.type === 'expense' && t.category !== 'Investments (SIP)').reduce((s, t) => s + t.amount, 0);
+      const inv = filteredTx.filter(t => t.category === 'Investments (SIP)').reduce((s, t) => s + t.amount, 0);
+      const totalBudget = Object.values(state.budgets || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+
+      if (cashflowChart) cashflowChart.destroy();
+      cashflowChart = new Chart(document.getElementById('cashflowChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Budget Target', 'Income', 'Expenses', 'Investments', 'Net Savings'],
+          datasets: [{ data: [totalBudget, inc, exp, inv, Math.max(0, inc - exp)], backgroundColor: ['#64748b', '#34d399', '#fb7185', '#38bdf8', '#a78bfa'], borderRadius: 10 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: { grid: { display: false }, ticks: { color: isDark ? '#cbd5e1' : '#334155' } },
+            y: { grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)' }, ticks: { color: isDark ? '#cbd5e1' : '#334155' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // CRUD actions
+    function openTxModal() {
+      populateCategoryDropdowns();
+      updatePaymentInstruments();
+      document.getElementById('m-tx-date').value = new Date().toISOString().slice(0, 10);
+      openModal('tx-modal');
+    }
+    function saveTx() {
+      const desc = document.getElementById('m-tx-desc').value.trim();
+      const amount = Number(document.getElementById('m-tx-amount').value);
+      if (!desc || !amount) return toast('Enter description and amount');
+      state.transactions.unshift({
+        id: Date.now(), desc,
+        type: document.getElementById('m-tx-type').value,
+        amount,
+        category: document.getElementById('m-tx-cat').value,
+        mode: document.getElementById('m-tx-mode').value,
+        instrument: document.getElementById('m-tx-instrument').value || '',
+        date: document.getElementById('m-tx-date').value
+      });
+      persist(); closeModal('tx-modal'); recalcAll(); toast('Transaction added');
+    }
+    function deleteTx(id) { state.transactions = state.transactions.filter(t => t.id !== id); persist(); recalcAll(); }
+
+    function openCardModal() { document.getElementById('m-c-img-data').value = ''; openModal('card-modal'); }
+    function handleCardImageUpload(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f || !f.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640, maxH = 404;
+          const scale = Math.min(1, maxW / img.width, maxH / img.height);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          document.getElementById('m-c-img-data').value = canvas.toDataURL('image/jpeg', 0.72);
+          toast('Card image compressed');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    }
+    function saveCard() {
+      const name = document.getElementById('m-c-name').value.trim();
+      if (!name) return toast('Enter card name');
+      state.cards.push({
+        id: Date.now(), name,
+        last4: document.getElementById('m-c-last4').value.trim() || '0000',
+        network: document.getElementById('m-c-network').value,
+        limit: Number(document.getElementById('m-c-limit').value) || 100000,
+        due: Number(document.getElementById('m-c-due').value) || 0,
+        billDay: Number(document.getElementById('m-c-bill-day').value) || 15,
+        dueDay: Number(document.getElementById('m-c-due-day').value) || 30,
+        img: document.getElementById('m-c-img-data').value || ''
+      });
+      persist(); closeModal('card-modal'); recalcAll(); toast('Card added');
+    }
+    function markCardPaid(id) {
+      const c = state.cards.find(x => x.id === id);
+      if (c) { c.due = 0; persist(); recalcAll(); toast('Marked as paid'); }
+    }
+    function deleteCard(id) { state.cards = state.cards.filter(c => c.id !== id); persist(); recalcAll(); }
+
+    function openAssetModal(kind) {
+      document.getElementById('m-a-kind').value = kind;
+      document.getElementById('asset-modal-title').textContent = kind === 'asset' ? 'Add Asset' : 'Add Liability';
+      openModal('asset-modal');
+    }
+    function saveAssetItem() {
+      const kind = document.getElementById('m-a-kind').value;
+      const name = document.getElementById('m-a-name').value.trim();
+      const value = Number(document.getElementById('m-a-val').value) || 0;
+      const prevValue = Number(document.getElementById('m-a-prev').value) || value;
+      if (!name) return toast('Enter a name');
+      (kind === 'asset' ? state.assets : state.liabilities).push({ id: Date.now(), name, value, prevValue, history: [prevValue, value] });
+      persist(); closeModal('asset-modal'); recalcAll();
+    }
+    function deleteAsset(kind, id) {
+      if (kind === 'asset') state.assets = state.assets.filter(a => a.id !== id);
+      else state.liabilities = state.liabilities.filter(l => l.id !== id);
+      persist(); recalcAll();
+    }
+
+    function saveInsurance() {
+      const name = document.getElementById('m-i-name').value.trim();
+      if (!name) return toast('Enter policy name');
+      state.insurances.push({
+        id: Date.now(), name,
+        nominee: document.getElementById('m-i-nominee').value.trim(),
+        premium: Number(document.getElementById('m-i-premium').value) || 0,
+        dueDate: document.getElementById('m-i-due').value,
+        docUrl: document.getElementById('m-i-url').value.trim()
+      });
+      persist(); closeModal('ins-modal'); recalcAll();
+    }
+    function saveLoan() {
+      const name = document.getElementById('m-l-name').value.trim();
+      if (!name) return toast('Enter loan name');
+      state.loans.push({ id: Date.now(), name, balance: Number(document.getElementById('m-l-bal').value) || 0, emi: Number(document.getElementById('m-l-emi').value) || 0 });
+      persist(); closeModal('loan-modal'); recalcAll();
+    }
+    function saveLent() {
+      const person = document.getElementById('m-le-person').value.trim();
+      if (!person) return toast('Enter person name');
+      state.lent.push({ id: Date.now(), person, amount: Number(document.getElementById('m-le-amt').value) || 0, returned: Number(document.getElementById('m-le-ret').value) || 0, expectedDate: document.getElementById('m-le-date').value });
+      persist(); closeModal('lent-modal'); recalcAll();
+    }
+
+    function openGoalModal(id = null) {
+      if (id) {
+        const g = state.goals.find(x => x.id === id);
+        document.getElementById('m-g-id').value = g.id;
+        document.getElementById('m-g-name').value = g.name;
+        document.getElementById('m-g-saved').value = g.saved;
+        document.getElementById('m-g-target').value = g.target;
+      } else {
+        document.getElementById('m-g-id').value = '';
+        document.getElementById('m-g-name').value = '';
+        document.getElementById('m-g-saved').value = '';
+        document.getElementById('m-g-target').value = '';
+      }
+      openModal('goal-modal');
+    }
+    function saveGoal() {
+      const id = document.getElementById('m-g-id').value;
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        name: document.getElementById('m-g-name').value.trim(),
+        saved: Number(document.getElementById('m-g-saved').value) || 0,
+        target: Number(document.getElementById('m-g-target').value) || 1
+      };
+      if (!item.name) return toast('Enter goal name');
+      if (id) {
+        const idx = state.goals.findIndex(x => x.id === Number(id));
+        if (idx > -1) state.goals[idx] = item;
+      } else state.goals.push(item);
+      persist(); closeModal('goal-modal'); recalcAll();
+    }
+    function deleteGoal(id) { state.goals = state.goals.filter(g => g.id !== id); persist(); recalcAll(); }
+
+    // Tax Engine (FY 2026-27)
+    function loadTaxForm() {
+      const t = state.tax;
+      document.getElementById('t-gross').value = t.gross;
+      document.getElementById('t-basic').value = t.basic;
+      document.getElementById('t-hra').value = t.hra;
+      document.getElementById('t-rent').value = t.rent;
+      document.getElementById('t-80c').value = t.sec80c;
+      document.getElementById('t-nps-self').value = t.npsSelf;
+      document.getElementById('t-nps-emp').value = t.npsEmp;
+      document.getElementById('t-80d').value = t.sec80d;
+    }
+    function newSlab(t) {
+      if (t <= 400000) return 0;
+      if (t <= 800000) return (t - 400000) * 0.05;
+      if (t <= 1200000) return 20000 + (t - 800000) * 0.10;
+      if (t <= 1600000) return 60000 + (t - 1200000) * 0.15;
+      if (t <= 2000000) return 120000 + (t - 1600000) * 0.20;
+      if (t <= 2400000) return 200000 + (t - 2000000) * 0.25;
+      return 300000 + (t - 2400000) * 0.30;
+    }
+    function oldSlab(t) {
+      if (t <= 250000) return 0;
+      if (t <= 500000) return (t - 250000) * 0.05;
+      if (t <= 1000000) return 12500 + (t - 500000) * 0.20;
+      return 112500 + (t - 1000000) * 0.30;
+    }
+    function calcTax() {
+      const tx = state.tax;
+      tx.gross = Number(document.getElementById('t-gross').value) || 0;
+      tx.basic = Number(document.getElementById('t-basic').value) || 0;
+      tx.hra = Number(document.getElementById('t-hra').value) || 0;
+      tx.rent = Number(document.getElementById('t-rent').value) || 0;
+      tx.sec80c = Number(document.getElementById('t-80c').value) || 0;
+      tx.npsSelf = Number(document.getElementById('t-nps-self').value) || 0;
+      tx.npsEmp = Number(document.getElementById('t-nps-emp').value) || 0;
+      tx.sec80d = Number(document.getElementById('t-80d').value) || 0;
+
+      const nrTaxable = Math.max(0, tx.gross - 75000 - Math.min(tx.npsEmp, tx.basic * 0.14));
+      const nrS = newSlab(nrTaxable);
+      const nrReb = nrTaxable <= 1200000 ? Math.min(nrS, 60000) : 0;
+      const nrC = Math.max(0, nrS - nrReb) * 0.04;
+      const nrF = Math.max(0, nrS - nrReb) + nrC;
+
+      const hraEx = Math.max(0, Math.min(tx.hra, tx.rent - tx.basic * 0.10, tx.basic * 0.50));
+      const orTaxable = Math.max(0, tx.gross - 50000 - hraEx - Math.min(tx.sec80c, 150000) - Math.min(tx.npsSelf, 50000) - Math.min(tx.npsEmp, tx.basic * 0.10) - tx.sec80d);
+      const orS = oldSlab(orTaxable);
+      const orReb = orTaxable <= 500000 ? Math.min(orS, 12500) : 0;
+      const orC = Math.max(0, orS - orReb) * 0.04;
+      const orF = Math.max(0, orS - orReb) + orC;
+
+      document.getElementById('nr-taxable').textContent = fmt(nrTaxable);
+      document.getElementById('or-taxable').textContent = fmt(orTaxable);
+      document.getElementById('nr-slab').textContent = fmt(nrS);
+      document.getElementById('or-slab').textContent = fmt(orS);
+      document.getElementById('nr-rebate').textContent = '−' + fmt(nrReb);
+      document.getElementById('or-rebate').textContent = '−' + fmt(orReb);
+      document.getElementById('nr-cess').textContent = fmt(nrC);
+      document.getElementById('or-cess').textContent = fmt(orC);
+      document.getElementById('nr-final').textContent = fmt(nrF);
+      document.getElementById('or-final').textContent = fmt(orF);
+
+      document.getElementById('tax-rec-title').textContent = nrF <= orF ? 'Use NEW REGIME' : 'Use OLD REGIME';
+      document.getElementById('tax-rec-savings').textContent = fmt(Math.abs(orF - nrF));
+
+      const tips = [];
+      if (tx.gross > 0 && tx.gross <= 1275000) tips.push({ t: 'Zero Tax Zone (New Regime)', d: 'Gross salary ≤ ₹12.75L yields ₹0 tax under New Regime after ₹75k standard deduction + 87A rebate.' });
+      if (tx.gross > 1275000 && tx.npsEmp === 0) tips.push({ t: 'Consider Employer NPS 80CCD(2)', d: 'Route up to 14% of Basic into Corporate NPS for tax savings even under the New Regime.' });
+      if (tx.sec80c < 150000) tips.push({ t: 'Unused 80C Limit', d: `You have ${fmt(150000 - tx.sec80c)} remaining under Section 80C (Old Regime).` });
+      document.getElementById('tax-tips-box').innerHTML = tips.map(x => `<div class="bento-card rounded-2xl p-4"><div class="text-xs font-bold text-sky-400">${escapeHTML(x.t)}</div><div class="text-xs opacity-75 mt-1">${escapeHTML(x.d)}</div></div>`).join('');
+    }
+
+    // Export / Import / Checklist / Reset
+    function copyDeployChecklist() {
+      const text = document.getElementById('deploy-checklist').innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast('Checklist copied')).catch(() => toast('Select & copy manually'));
+      } else {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Checklist copied'); } catch { toast('Copy failed'); }
+        document.body.removeChild(ta);
+      }
+    }
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'bharatfinances_v2_backup.json'; a.click(); toast('JSON backup downloaded');
+    }
+    function importJSON(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.transactions)) return toast('Invalid backup schema');
+          lastRestoreBackup = JSON.parse(JSON.stringify(state));
+          state = { ...JSON.parse(JSON.stringify(DEMO_STATE)), ...parsed };
+          persist(); loadTaxForm(); recalcAll(); closeModal('settings-modal'); toast('Backup restored');
+        } catch { toast('Invalid JSON file'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    }
+    function resetToDemo() { lastRestoreBackup = JSON.parse(JSON.stringify(state)); state = JSON.parse(JSON.stringify(DEMO_STATE)); persist(); loadTaxForm(); recalcAll(); closeModal('reset-modal'); toast('Demo data restored'); }
+    function wipeFresh() { lastRestoreBackup = JSON.parse(JSON.stringify(state)); state = JSON.parse(JSON.stringify(EMPTY_STATE)); persist(); loadTaxForm(); recalcAll(); closeModal('reset-modal'); toast('All data wiped'); }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const openId = getTopOpenModalId();
+        if (openId) { e.preventDefault(); closeModal(openId); return; }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleMenuBar(); return; }
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault(); document.getElementById('global-search').focus();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (gaugeChart) gaugeChart.resize();
+        if (cashflowChart) cashflowChart.resize();
+        if (ccUtilChart) ccUtilChart.resize();
+        if (snapshotChart) snapshotChart.resize();
+      }, 150);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1' || window.self !== window.top) document.body.classList.add('embed-mode');
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('privacy-label').textContent = state.hideAmounts ? 'Show Amounts' : 'Hide Amounts';
+      applyMenuVisibility();
+      document.getElementById('filter-mode').value = state.filter.mode || 'month-year';
+      document.getElementById('filter-month').value = state.filter.month || '12';
+      document.getElementById('filter-year').value = state.filter.year || '2026';
+      loadTaxForm();
+      recalcAll();
+    });
+  </script>
+</body>
+</html>
