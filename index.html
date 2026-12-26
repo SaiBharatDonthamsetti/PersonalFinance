@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BharatFinances — Personal Finance & FY 2026-27 Tax Dashboard</title>
+  <title>Friendly Finances — Personal Finance & FY 2026-27 Tax Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -102,6 +102,10 @@
                   radial-gradient(circle at 15% 85%, rgba(168, 85, 247, 0.32), transparent 55%),
                   linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
     }
+    .brand-title {
+      font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
@@ -135,7 +139,7 @@
               <span class="text-slate-950 font-extrabold text-lg">₹</span>
             </div>
             <div>
-              <div class="text-base font-extrabold tracking-tight leading-none">BharatFinances</div>
+              <div class="brand-title text-base font-bold tracking-tight leading-none">Friendly <span class="text-sky-400">Finances</span></div>
             </div>
           </div>
           <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-xl flex items-center justify-center hover:bg-white/10 cursor-pointer">
