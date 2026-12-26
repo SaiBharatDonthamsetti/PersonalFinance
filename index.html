@@ -4,11 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Friendly Finances — Personal Finance & FY 2026-27 Tax Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
   <style>
     :root {
       --bg-app: #f3f5f9;
@@ -96,33 +109,40 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
-
-    /* Light mode: tonal palette */
-    html:not(.dark) { --bg-app:#f0f4f9;--bg-card:#ffffff;--border-card:#e1e3e1;--text-primary:#1f1f1f;--text-muted:#444746;--nav-bg:#e9eef6;--nav-active-bg:#d3e3fd;--nav-active-text:#041e49;--input-bg:#f8fafd;color-scheme:light; }
-    html:not(.dark) .bento-card { box-shadow:0 1px 2px rgba(60,64,67,.10),0 1px 3px 1px rgba(60,64,67,.06); }
-    html:not(.dark) .hero-balance-card { background:linear-gradient(135deg,#d3e3fd 0%,#e8f0fe 55%,#c2e7ff 100%);color:#041e49;box-shadow:none; }
-    html:not(.dark) .side-nav-active { box-shadow:none; }
-    html:not(.dark) input:focus,html:not(.dark) select:focus,html:not(.dark) textarea:focus { border-color:#0b57d0;box-shadow:0 0 0 2px rgba(11,87,208,.22); }
-    html:not(.dark) .text-sky-400,html:not(.dark) .text-sky-300 { color:#0b57d0 !important; }
-    html:not(.dark) .text-emerald-400,html:not(.dark) .text-emerald-300,html:not(.dark) .text-emerald-600 { color:#146c2e !important; }
-    html:not(.dark) .text-rose-400,html:not(.dark) .text-rose-300,html:not(.dark) .text-rose-700 { color:#b3261e !important; }
-    html:not(.dark) .text-amber-400,html:not(.dark) .text-amber-300,html:not(.dark) .text-amber-200 { color:#8a5000 !important; }
-    html:not(.dark) button.bg-sky-400,html:not(.dark) button.bg-sky-300,html:not(.dark) button.bg-black { background-color:#0b57d0 !important;color:#ffffff !important;border-radius:999px; }
-    html:not(.dark) button.bg-sky-400:hover,html:not(.dark) button.bg-sky-300:hover,html:not(.dark) button.bg-black:hover { background-color:#0842a0 !important; }
-    html:not(.dark) .bg-white\/5,html:not(.dark) .bg-white\/10,html:not(.dark) .bg-white\/15 { background-color:#e9eef6 !important; }
-    html:not(.dark) .bg-sky-400\/15,html:not(.dark) .bg-sky-400\/20,html:not(.dark) .bg-sky-500\/10 { background-color:#d3e3fd !important; }
-    html:not(.dark) .bg-emerald-500\/15,html:not(.dark) .bg-emerald-500\/20 { background-color:#c4eed0 !important; }
-    html:not(.dark) .bg-rose-500\/10,html:not(.dark) .bg-rose-500\/15,html:not(.dark) .bg-rose-500\/20 { background-color:#f9dedc !important; }
-    html:not(.dark) .bg-amber-500\/10,html:not(.dark) .bg-amber-500\/15 { background-color:#ffefc9 !important; }
-    html:not(.dark) .bg-black\/75 { background-color:rgba(31,31,31,.42) !important; }
   </style>
-  <style id="tailwind-built">/* Tailwind CSS 3.4.17, compiled from this page (MIT) */
-*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Plus Jakarta Sans,Inter,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-1{bottom:.25rem}.bottom-6{bottom:1.5rem}.left-0{left:0}.right-6{right:1.5rem}.top-0{top:0}.z-10{z-index:10}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[70\]{z-index:70}.z-\[90\]{z-index:90}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-1{margin-left:.25rem}.ml-auto{margin-left:auto}.mr-1{margin-right:.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-2{height:.5rem}.h-24{height:6rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[125px\]{height:125px}.h-\[200px\]{height:200px}.h-\[220px\]{height:220px}.h-full{height:100%}.h-screen{height:100vh}.max-h-\[340px\]{max-height:340px}.max-h-\[680px\]{max-height:680px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-2{width:.5rem}.w-20{width:5rem}.w-24{width:6rem}.w-3\.5{width:.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-48{width:12rem}.w-64{width:16rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[280px\]{width:280px}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[440px\]{min-width:440px}.min-w-\[720px\]{min-width:720px}.max-w-2xl{max-width:42rem}.max-w-\[1440px\]{max-width:1440px}.max-w-\[220px\]{max-width:220px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-x-full{--tw-translate-x:-100%}.-translate-x-full,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize{resize:both}.snap-x{scroll-snap-type:x var(--tw-scroll-snap-strictness)}.snap-mandatory{--tw-scroll-snap-strictness:mandatory}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-x-2>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.5rem*var(--tw-space-x-reverse));margin-left:calc(.5rem*(1 - var(--tw-space-x-reverse)))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-amber-400\/30{border-color:rgba(251,191,36,.3)}.border-emerald-400\/30{border-color:rgba(52,211,153,.3)}.border-sky-400\/25{border-color:rgba(56,189,248,.25)}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.border-white\/15{border-color:hsla(0,0%,100%,.15)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-500\/10{background-color:rgba(245,158,11,.1)}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-black\/10{background-color:rgba(0,0,0,.1)}.bg-black\/15{background-color:rgba(0,0,0,.15)}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/15{background-color:rgba(16,185,129,.15)}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-purple-400{--tw-bg-opacity:1;background-color:rgb(192 132 252/var(--tw-bg-opacity,1))}.bg-rose-400{--tw-bg-opacity:1;background-color:rgb(251 113 133/var(--tw-bg-opacity,1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-500\/15{background-color:rgba(244,63,94,.15)}.bg-rose-500\/20{background-color:rgba(244,63,94,.2)}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-400\/15{background-color:rgba(56,189,248,.15)}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.bg-sky-500\/10{background-color:rgba(14,165,233,.1)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/15{background-color:hsla(0,0%,100%,.15)}.bg-white\/5{background-color:hsla(0,0%,100%,.05)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-emerald-500\/15{--tw-gradient-from:rgba(16,185,129,.15) var(--tw-gradient-from-position);--tw-gradient-to:rgba(16,185,129,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgba(99,102,241,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-sky-500\/10{--tw-gradient-to:rgba(14,165,233,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),rgba(14,165,233,.1) var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-sky-400{--tw-gradient-to:#38bdf8 var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.object-cover{-o-object-fit:cover;object-fit:cover}.p-1{padding:.25rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-1{padding-bottom:.25rem}.pr-1{padding-right:.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-40{opacity:.4}.opacity-50{opacity:.5}.opacity-55{opacity:.55}.opacity-60{opacity:.6}.opacity-65{opacity:.65}.opacity-70{opacity:.7}.opacity-75{opacity:.75}.opacity-80{opacity:.8}.opacity-85{opacity:.85}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-amber-500\/20{--tw-shadow-color:rgba(245,158,11,.2);--tw-shadow:var(--tw-shadow-colored)}.outline{outline-style:solid}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-1,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-amber-300\/40{--tw-ring-color:rgba(252,211,77,.4)}.ring-sky-400\/50{--tw-ring-color:rgba(56,189,248,.5)}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-sm{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.selection\:bg-sky-300 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.selection\:bg-sky-300 ::selection{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.selection\:text-slate-950 ::-moz-selection{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.selection\:text-slate-950 ::selection{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.selection\:bg-sky-300::-moz-selection{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.selection\:bg-sky-300::selection{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.selection\:text-slate-950::-moz-selection{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.selection\:text-slate-950::selection{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.hover\:border-sky-400:hover{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.hover\:border-sky-400\/40:hover{border-color:rgba(56,189,248,.4)}.hover\:bg-rose-500\/10:hover{background-color:rgba(244,63,94,.1)}.hover\:bg-rose-500\/25:hover{background-color:rgba(244,63,94,.25)}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.hover\:bg-sky-400\/20:hover{background-color:rgba(56,189,248,.2)}.hover\:bg-sky-400\/25:hover{background-color:rgba(56,189,248,.25)}.hover\:bg-white\/10:hover{background-color:hsla(0,0%,100%,.1)}.hover\:bg-white\/15:hover{background-color:hsla(0,0%,100%,.15)}.hover\:bg-white\/5:hover{background-color:hsla(0,0%,100%,.05)}.hover\:underline:hover{text-decoration-line:underline}.hover\:opacity-100:hover{opacity:1}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-35:disabled{opacity:.35}.dark\:block:is(.dark *){display:block}.dark\:hidden:is(.dark *){display:none}.dark\:bg-white:is(.dark *){--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.dark\:bg-white\/15:is(.dark *){background-color:hsla(0,0%,100%,.15)}.dark\:text-emerald-600:is(.dark *){--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.dark\:text-slate-950:is(.dark *){--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:w-\[300px\]{width:300px}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:sticky{position:sticky}.lg\:col-span-3{grid-column:span 3/span 3}.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:inline-flex{display:inline-flex}.lg\:hidden{display:none}.lg\:translate-x-0{--tw-translate-x:0px;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}}@media (min-width:1280px){.xl\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-300 selection:text-slate-950">
 
+  <!-- Passcode Lock Screen Overlay (100% Free, No Credit Card Needed) -->
+  <div id="passcode-lock-screen" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/95 backdrop-blur-xl p-4">
+    <div class="bento-card w-full max-w-sm rounded-3xl p-6 text-center space-y-5 shadow-2xl border border-white/10">
+      <div class="w-12 h-12 rounded-2xl bg-sky-400/15 text-sky-400 flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h2 id="lock-title" class="text-lg font-extrabold">Friendly Finances Locked</h2>
+        <p id="lock-subtitle" class="text-xs opacity-65 mt-1">Enter your passcode to continue</p>
+      </div>
+      <div class="space-y-3">
+        <input id="lock-input" type="password" inputmode="numeric" placeholder="Enter PIN / Passcode"
+          class="w-full rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold"
+          onkeydown="if(event.key==='Enter')submitPasscode()" />
+        <input id="lock-confirm-input" type="password" inputmode="numeric" placeholder="Confirm PIN / Passcode"
+          class="hidden w-full rounded-xl px-4 py-3 text-center text-lg tracking-widest font-bold"
+          onkeydown="if(event.key==='Enter')submitPasscode()" />
+        <p id="lock-error" class="text-xs text-rose-400 font-semibold hidden"></p>
+        <button id="lock-submit-btn" onclick="submitPasscode()" class="w-full py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm cursor-pointer transition">
+          Unlock
+        </button>
+        <button id="lock-skip-btn" onclick="skipPasscodeSetup()" class="hidden w-full py-2 text-xs opacity-60 hover:opacity-100 cursor-pointer">
+          Skip for now
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 z-[90] hidden items-center gap-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-3 text-xs font-semibold shadow-2xl border border-white/10">
+  <div id="toast" class="fixed bottom-6 right-6 z-[80] hidden items-center gap-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-3 text-xs font-semibold shadow-2xl border border-white/10">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
     <span id="toast-msg">Saved</span>
   </div>
@@ -211,6 +231,10 @@
       </div>
 
       <div class="space-y-2 pt-4 border-t" style="border-color: var(--border-card);">
+        <button onclick="lockAppNow()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-sky-400 hover:bg-sky-500/10 transition cursor-pointer">
+          <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+          <span>Lock App</span>
+        </button>
         <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold hover:bg-white/5 transition cursor-pointer">
           <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
           <span>Profile &amp; Settings</span>
@@ -659,7 +683,7 @@
       <div class="space-y-3">
         <div><label class="text-xs opacity-75 block mb-1">Description</label><input id="m-tx-desc" type="text" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="text-xs opacity-75 block mb-1">Type</label><select id="m-tx-type" class="w-full rounded-xl px-3 py-2 text-sm"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer (bill payment)</option></select></div>
+          <div><label class="text-xs opacity-75 block mb-1">Type</label><select id="m-tx-type" class="w-full rounded-xl px-3 py-2 text-sm"><option value="expense">Expense</option><option value="income">Income</option></select></div>
           <div><label class="text-xs opacity-75 block mb-1">Amount</label><input id="m-tx-amount" type="number" class="w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -676,21 +700,6 @@
         </div>
         <div><label class="text-xs opacity-75 block mb-1">Date</label><input id="m-tx-date" type="date" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
         <button onclick="saveTx()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Transaction</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="pay-modal" role="dialog" aria-modal="true" aria-labelledby="pay-title" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="bento-card w-full max-w-md rounded-3xl p-6">
-      <div class="flex items-center justify-between mb-4"><h3 id="pay-title" class="text-base font-bold">Record bill payment</h3>
-        <button onclick="closeModal('pay-modal')" aria-label="Close" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
-      <input type="hidden" id="p-card" />
-      <div class="space-y-3">
-        <div class="grid grid-cols-2 gap-3"><div><label class="text-xs opacity-75 block mb-1">Amount paid</label><input id="p-amount" type="number" min="1" step="any" class="w-full rounded-xl px-3 py-2 text-sm" /></div><div><label class="text-xs opacity-75 block mb-1">Payment date</label><input id="p-date" type="date" class="w-full rounded-xl px-3 py-2 text-sm" /></div></div>
-        <div><label class="text-xs opacity-75 block mb-1">Paid using</label><select id="p-mode" onchange="updatePayInstrument()" class="w-full rounded-xl px-3 py-2 text-sm"><option value="">Choose a method</option><option>UPI</option><option>Net Banking</option><option>Debit Card</option><option>Cash</option></select></div>
-        <div id="p-inst-wrap" class="hidden"><div><label class="text-xs opacity-75 block mb-1">Account or app</label><select id="p-inst" class="w-full rounded-xl px-3 py-2 text-sm"></select></div></div>
-        <div><label class="text-xs opacity-75 block mb-1">Note or reference (optional)</label><input id="p-note" type="text" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
-        <button onclick="confirmCardPayment()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save payment</button>
       </div>
     </div>
   </div>
@@ -808,6 +817,30 @@
         <h3 class="text-lg font-extrabold">Profile, Payment Instruments &amp; Backup</h3>
         <button onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
+      <!-- Cloud Sync Status Panel -->
+      <div class="p-3.5 rounded-2xl border space-y-3" style="border-color: var(--border-card); background: var(--input-bg);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold flex items-center gap-1.5">
+              <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="cloud-status-text">Connecting to cloud sync...</span>
+            </div>
+            <div class="text-[10px] opacity-60 mt-0.5 break-all">User ID: <span id="cloud-user-id">Not signed in</span></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="signOutCloud()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold cursor-pointer">Sign Out</button>
+            <button onclick="forceCloudSync()" class="px-3 py-1.5 rounded-xl bg-sky-400/20 text-sky-300 hover:bg-sky-400/30 text-[11px] font-bold cursor-pointer">Sync Now</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t" style="border-color: var(--border-card);">
+          <input id="cloud-email" type="email" placeholder="Sync email (same on all devices)" class="rounded-xl px-3 py-1.5 text-xs" />
+          <input id="cloud-password" type="password" placeholder="Password (min 6 chars)" class="rounded-xl px-3 py-1.5 text-xs" />
+          <div class="flex gap-1.5">
+            <button onclick="signInCloud()" class="flex-1 py-1.5 rounded-xl bg-emerald-400/20 text-emerald-300 hover:bg-emerald-400/30 text-[11px] font-bold cursor-pointer">Sign In</button>
+            <button onclick="signUpCloud()" class="flex-1 py-1.5 rounded-xl bg-sky-400/20 text-sky-300 hover:bg-sky-400/30 text-[11px] font-bold cursor-pointer">Create</button>
+          </div>
+        </div>
+      </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div><label class="text-xs opacity-75 block mb-1">Name</label><input id="s-name" type="text" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="text-xs opacity-75 block mb-1">Currency</label><input id="s-curr" type="text" maxlength="3" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
@@ -819,6 +852,16 @@
         <div><label class="text-xs opacity-75 block mb-1">Bank Accounts (comma-sep)</label><input id="s-bank" type="text" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
       </div>
       <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Profile &amp; Instruments</button>
+      <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-card); background: var(--input-bg);">
+        <div>
+          <div class="text-xs font-bold flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-sky-400"></i> Passcode Lock</div>
+          <div id="passcode-status-label" class="text-[10px] opacity-65 mt-0.5">Not configured</div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openPasscodeSetup()" class="px-3 py-1.5 rounded-xl bg-sky-400/20 text-sky-300 hover:bg-sky-400/30 text-[11px] font-bold cursor-pointer">Set / Change PIN</button>
+          <button onclick="removePasscode()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 text-[11px] font-bold cursor-pointer">Remove</button>
+        </div>
+      </div>
       <div class="flex flex-wrap gap-2 pt-3 border-t" style="border-color: var(--border-card);">
         <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bento-card text-xs font-semibold cursor-pointer">Export JSON Backup</button>
         <button onclick="document.getElementById('json-import-input').click()" class="px-3 py-2 rounded-xl bento-card text-xs font-semibold cursor-pointer">Import JSON Backup</button>
@@ -862,6 +905,38 @@
       <div class="flex justify-end pt-2 border-t" style="border-color: var(--border-card);">
         <button onclick="closeModal('category-modal')" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold cursor-pointer">Done</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 9. Pay Credit Card Bill Modal -->
+  <div id="pay-card-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="pay-card-title" class="text-base font-bold">Pay Credit Card Bill</h3>
+          <p id="pay-card-subtitle" class="text-[11px] opacity-65">Record the exact payment details for this bill.</p>
+        </div>
+        <button onclick="closeModal('pay-card-modal')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="m-pay-card-id" />
+      <div><label class="text-xs opacity-75 block mb-1">Description</label><input id="m-pay-desc" type="text" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs opacity-75 block mb-1">Payment Amount</label><input id="m-pay-amount" type="number" step="0.01" class="w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
+        <div><label class="text-xs opacity-75 block mb-1">Payment Date</label><input id="m-pay-date" type="date" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs opacity-75 block mb-1">Category</label><select id="m-pay-cat" class="w-full rounded-xl px-3 py-2 text-sm"></select></div>
+        <div><label class="text-xs opacity-75 block mb-1">Payment Mode</label>
+          <select id="m-pay-mode" onchange="updatePayCardInstrument()" class="w-full rounded-xl px-3 py-2 text-sm">
+            <option>UPI</option><option>Net Banking</option><option>Debit Card</option><option>Cash</option>
+          </select>
+        </div>
+      </div>
+      <div id="m-pay-inst-wrap">
+        <label id="m-pay-inst-label" class="text-xs opacity-75 block mb-1">Source Account / App</label>
+        <select id="m-pay-inst" class="w-full rounded-xl px-3 py-2 text-sm"></select>
+      </div>
+      <button onclick="confirmCardPayment()" class="w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm cursor-pointer">Confirm Bill Payment</button>
     </div>
   </div>
 
@@ -1010,7 +1085,7 @@
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleMenuHidden(); }
       if (e.key === 'Escape') {
-        ['tx-modal','pay-modal','card-modal','asset-modal','goal-modal','loan-modal','lent-modal','ins-modal','settings-modal','reset-modal','category-modal'].forEach(closeModal);
+        ['tx-modal','card-modal','asset-modal','goal-modal','loan-modal','lent-modal','ins-modal','settings-modal','reset-modal','category-modal','pay-card-modal'].forEach(closeModal);
       }
     });
 
@@ -1326,8 +1401,6 @@
       document.getElementById('m-tx-cat').innerHTML = state.customCategories.map(c => `<option>${escapeHTML(c)}</option>`).join('');
       if (editId) {
         const t = state.transactions.find(x => x.id === editId);
-        const cat = document.getElementById('m-tx-cat');
-        if (![...cat.options].some(o => o.value === t.category)) cat.add(new Option(t.category, t.category));
         document.getElementById('m-tx-id').value = t.id;
         document.getElementById('m-tx-desc').value = t.desc;
         document.getElementById('m-tx-type').value = t.type;
@@ -1373,15 +1446,11 @@
         amount: Number(document.getElementById('m-tx-amount').value) || 0
       };
       if (!item.desc || item.amount <= 0) return showToast('Enter description & amount');
-      if (id) { const i = state.transactions.findIndex(x => x.id === Number(id)); if (i > -1) {
-        const old = state.transactions[i], card = state.cards.find(x => x.id === old.billCardId);
-        if (old.billCardId) item.billCardId = old.billCardId;
-        if (card) card.due = Math.max(0, card.due + old.amount - item.amount);
-        state.transactions[i] = item; } }
+      if (id) { const i = state.transactions.findIndex(x => x.id === Number(id)); if (i > -1) state.transactions[i] = item; }
       else state.transactions.unshift(item);
       saveState(); closeModal('tx-modal'); recalcAll(); showToast('Transaction saved');
     }
-    function deleteTx(id) { const old = state.transactions.find(t => t.id === id), card = old && state.cards.find(c => c.id === old.billCardId); if (card) card.due += old.amount; state.transactions = state.transactions.filter(t => t.id !== id); saveState(); recalcAll(); }
+    function deleteTx(id) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); recalcAll(); }
 
     // Cards Vault
     function renderCardsVault() {
@@ -1478,35 +1547,78 @@
     function markCardPaid(id) {
       const c = state.cards.find(x => x.id === id);
       if (!c) return;
-      if (!(c.due > 0)) return showToast('Nothing due on this card');
-      const d = new Date();
-      document.getElementById('p-card').value = id;
-      document.getElementById('pay-title').textContent = `Pay ${c.name} (due ${fmt(c.due)})`;
-      document.getElementById('p-amount').value = c.due;
-      document.getElementById('p-date').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      document.getElementById('p-mode').value = '';
-      document.getElementById('p-note').value = '';
-      updatePayInstrument();
-      openModal('pay-modal');
+      const due = Number(c.due) || 0;
+      if (due <= 0) return showToast('No pending bill on this card');
+
+      document.getElementById('m-pay-card-id').value = c.id;
+      document.getElementById('pay-card-title').textContent = `Pay ${c.name} Bill`;
+      document.getElementById('pay-card-subtitle').textContent = `Current due: ${fmt(due)} • Card ending *${c.last4}`;
+      document.getElementById('m-pay-desc').value = `${c.name} (*${c.last4}) Bill Payment`;
+      document.getElementById('m-pay-amount').value = due;
+      document.getElementById('m-pay-date').value = new Date().toISOString().slice(0, 10);
+
+      const cats = state.customCategories && state.customCategories.length
+        ? state.customCategories
+        : ['Credit Card Bill', 'Insurance & Other', 'Other'];
+      const catSel = document.getElementById('m-pay-cat');
+      catSel.innerHTML = cats.map(cat => `<option>${escapeHTML(cat)}</option>`).join('');
+      if (cats.includes('Credit Card Bill')) catSel.value = 'Credit Card Bill';
+      else if (cats.includes('Insurance & Other')) catSel.value = 'Insurance & Other';
+
+      const modeSel = document.getElementById('m-pay-mode');
+      modeSel.value = state.upiApps.length ? 'UPI' : (state.bankAccounts.length ? 'Net Banking' : 'Cash');
+      updatePayCardInstrument();
+      openModal('pay-card-modal');
     }
-    function updatePayInstrument() {
-      const mode = document.getElementById('p-mode').value;
-      const opts = { 'UPI': state.upiApps, 'Net Banking': state.bankAccounts, 'Debit Card': state.debitCards }[mode] || [];
-      document.getElementById('p-inst-wrap').classList.toggle('hidden', !opts.length);
-      document.getElementById('p-inst').innerHTML = opts.length ? '<option value="">Choose one</option>' + opts.map(o => `<option>${escapeHTML(o)}</option>`).join('') : '';
+
+    function updatePayCardInstrument(selected = '') {
+      const mode = document.getElementById('m-pay-mode').value;
+      const wrap = document.getElementById('m-pay-inst-wrap');
+      const lbl = document.getElementById('m-pay-inst-label');
+      const sel = document.getElementById('m-pay-inst');
+      let opts = [];
+      if (mode === 'UPI') { lbl.textContent = 'UPI App Used'; opts = state.upiApps; }
+      else if (mode === 'Net Banking') { lbl.textContent = 'Bank Account Used'; opts = state.bankAccounts; }
+      else if (mode === 'Debit Card') { lbl.textContent = 'Debit Card Used'; opts = state.debitCards; }
+      else { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      sel.innerHTML = opts.length
+        ? opts.map(o => `<option ${o === selected ? 'selected' : ''}>${escapeHTML(o)}</option>`).join('')
+        : '<option value="">None configured in Settings</option>';
     }
+
     function confirmCardPayment() {
-      const val = i => document.getElementById(i).value;
-      const c = state.cards.find(x => x.id === Number(val('p-card')));
-      const amount = Number(val('p-amount')), date = val('p-date'), mode = val('p-mode'), instrument = val('p-inst'), note = val('p-note').trim();
+      const id = Number(document.getElementById('m-pay-card-id').value);
+      const c = state.cards.find(x => x.id === id);
       if (!c) return;
-      if (!(amount > 0) || amount > c.due) return showToast('Enter an amount up to the due');
-      if (!date) return showToast('Choose the payment date');
-      if (!mode) return showToast('Choose how you paid');
-      if (!instrument && !document.getElementById('p-inst-wrap').classList.contains('hidden')) return showToast('Choose the account or app');
-      state.transactions.unshift({ id: Date.now(), date, desc: `${c.name} Bill Payment` + (note ? ` - ${note}` : ''), category: 'Card Bill Payment', type: 'transfer', mode, instrument, amount, billCardId: c.id });
-      c.due = Math.round((c.due - amount) * 100) / 100;
-      saveState(); closeModal('pay-modal'); recalcAll(); showToast(c.due > 0 ? 'Part payment saved' : 'Card bill paid');
+
+      const amount = Number(document.getElementById('m-pay-amount').value) || 0;
+      const date = document.getElementById('m-pay-date').value || new Date().toISOString().slice(0, 10);
+      const desc = document.getElementById('m-pay-desc').value.trim() || `${c.name} (*${c.last4}) Bill Payment`;
+      const category = document.getElementById('m-pay-cat').value || 'Insurance & Other';
+      const mode = document.getElementById('m-pay-mode').value;
+      const instrument = document.getElementById('m-pay-inst-wrap').classList.contains('hidden')
+        ? ''
+        : (document.getElementById('m-pay-inst').value || '');
+
+      if (amount <= 0) return showToast('Enter a valid payment amount');
+
+      state.transactions.unshift({
+        id: Date.now(),
+        date,
+        desc,
+        category,
+        type: 'expense',
+        mode,
+        instrument,
+        amount
+      });
+
+      c.due = Math.max(0, (Number(c.due) || 0) - amount);
+      saveState();
+      closeModal('pay-card-modal');
+      recalcAll();
+      showToast(c.due === 0 ? `${c.name} bill marked paid` : `Recorded ${fmt(amount)} payment; ${fmt(c.due)} remaining`);
     }
     function deleteCard(id) { state.cards = state.cards.filter(c => c.id !== id); saveState(); recalcAll(); }
 
@@ -1738,6 +1850,107 @@
       saveState(); closeModal('goal-modal'); recalcAll();
     }
 
+    // Settings, Backup & Reset
+    function openResetModal() {
+      openModal('reset-modal');
+    }
+    function restoreDemo() {
+      state = JSON.parse(JSON.stringify(DEMO_STATE));
+      saveState();
+      applyThemeAndMenu();
+      loadTaxInputs();
+      closeModal('reset-modal');
+      recalcAll();
+      showToast('Demo data restored');
+    }
+    function wipeFresh() {
+      state = {
+        theme: state.theme || 'dark',
+        menuHidden: false,
+        hideAmounts: false,
+        lastSaved: '',
+        profile: { name: state.profile?.name || 'User', currency: state.profile?.currency || '₹', cityType: 'metro' },
+        debitCards: [],
+        upiApps: [],
+        bankAccounts: [],
+        customCategories: ['Salary', 'Housing & Rent', 'Food & Dining', 'Transit & Bike', 'Lifestyle & Gym', 'Investments (SIP)', 'Insurance & Other', 'Loan EMI'],
+        budgets: {},
+        transactions: [],
+        cards: [],
+        assets: [],
+        liabilities: [],
+        snapshots: [],
+        loans: [],
+        lent: [],
+        insurance: [],
+        tax: { gross: 0, basic: 0, hraReceived: 0, rentPaid: 0, sec80c: 0, npsSelf: 0, npsEmp: 0, sec80d: 0 },
+        goals: []
+      };
+      saveState();
+      applyThemeAndMenu();
+      loadTaxInputs();
+      closeModal('reset-modal');
+      recalcAll();
+      showToast('Wiped fresh');
+    }
+    function splitCsvList(val) {
+      return String(val || '').split(',').map(s => s.trim()).filter(Boolean);
+    }
+    function saveSettings() {
+      state.profile.name = document.getElementById('s-name').value.trim() || 'User';
+      state.profile.currency = document.getElementById('s-curr').value.trim() || '₹';
+      state.profile.cityType = document.getElementById('s-city').value || 'metro';
+      state.debitCards = splitCsvList(document.getElementById('s-debit').value);
+      state.upiApps = splitCsvList(document.getElementById('s-upi').value);
+      state.bankAccounts = splitCsvList(document.getElementById('s-bank').value);
+      saveState();
+      applyThemeAndMenu();
+      closeModal('settings-modal');
+      recalcAll();
+      showToast('Profile & instruments saved');
+    }
+    function exportJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bharatfinances_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('JSON backup exported');
+      } catch (e) {
+        showToast('Export failed in this browser context');
+      }
+    }
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.profile) {
+            return showToast('Invalid backup file');
+          }
+          state = { ...JSON.parse(JSON.stringify(DEMO_STATE)), ...parsed };
+          saveState();
+          applyThemeAndMenu();
+          loadTaxInputs();
+          closeModal('settings-modal');
+          recalcAll();
+          showToast('Backup restored');
+        } catch (err) {
+          showToast('Could not read JSON backup');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
     // Settings & Reset
     function openSettingsModal() {
       document.getElementById('s-name').value = state.profile.name;
@@ -1746,49 +1959,89 @@
       document.getElementById('s-debit').value = state.debitCards.join(', ');
       document.getElementById('s-upi').value = state.upiApps.join(', ');
       document.getElementById('s-bank').value = state.bankAccounts.join(', ');
+      const pcLabel = document.getElementById('passcode-status-label');
+      if (pcLabel) pcLabel.textContent = state.passcodeHash ? 'Enabled (protects this browser)' : 'Not configured';
       openModal('settings-modal');
     }
-    function saveSettings() {
-      state.profile.name = m('s-name') || 'User';
-      state.profile.currency = m('s-curr') || '₹';
-      state.profile.cityType = document.getElementById('s-city').value;
-      state.debitCards = m('s-debit').split(',').map(s => s.trim()).filter(Boolean);
-      state.upiApps = m('s-upi').split(',').map(s => s.trim()).filter(Boolean);
-      state.bankAccounts = m('s-bank').split(',').map(s => s.trim()).filter(Boolean);
-      saveState(); closeModal('settings-modal'); recalcAll(); showToast('Profile & instruments saved');
+    let passcodeMode = 'unlock'; // 'unlock' | 'setup'
+    function hashPasscode(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
     }
-    function openResetModal() { openModal('reset-modal'); }
-    function restoreDemo() { state = JSON.parse(JSON.stringify(DEMO_STATE)); saveState(); closeModal('reset-modal'); applyThemeAndMenu(); loadTaxInputs(); recalcAll(); showToast('Demo restored'); }
-    function wipeFresh() {
-      state = {
-        theme: state.theme, menuHidden: state.menuHidden, hideAmounts: false, lastSaved: '',
-        profile: { name: 'User', currency: '₹', cityType: 'metro' },
-        debitCards: [], upiApps: [], bankAccounts: [],
-        customCategories: ['Salary', 'Housing & Rent', 'Food & Dining', 'Transit & Bike', 'Investments (SIP)'],
-        budgets: {}, transactions: [], cards: [], assets: [], liabilities: [], snapshots: [],
-        loans: [], lent: [], insurance: [],
-        tax: { gross: 0, basic: 0, hraReceived: 0, rentPaid: 0, sec80c: 0, npsSelf: 0, npsEmp: 0, sec80d: 0 },
-        goals: []
-      };
-      saveState(); closeModal('reset-modal'); loadTaxInputs(); recalcAll(); showToast('Wiped fresh');
+    function showLockScreen(mode = 'unlock') {
+      passcodeMode = mode;
+      const scr = document.getElementById('passcode-lock-screen');
+      const title = document.getElementById('lock-title');
+      const sub = document.getElementById('lock-subtitle');
+      const inp = document.getElementById('lock-input');
+      const confirmInp = document.getElementById('lock-confirm-input');
+      const btn = document.getElementById('lock-submit-btn');
+      const skip = document.getElementById('lock-skip-btn');
+      const err = document.getElementById('lock-error');
+      err.classList.add('hidden');
+      inp.value = '';
+      confirmInp.value = '';
+      if (mode === 'setup') {
+        title.textContent = 'Set Your Passcode';
+        sub.textContent = 'Create a PIN to lock Friendly Finances on this device.';
+        confirmInp.classList.remove('hidden');
+        btn.textContent = 'Save PIN & Continue';
+        skip.classList.remove('hidden');
+      } else {
+        title.textContent = 'Friendly Finances Locked';
+        sub.textContent = 'Enter your passcode to continue';
+        confirmInp.classList.add('hidden');
+        btn.textContent = 'Unlock';
+        skip.classList.add('hidden');
+      }
+      scr.classList.remove('hidden');
+      scr.classList.add('flex');
+      setTimeout(() => inp.focus(), 50);
+      lucide.createIcons();
     }
-    function exportJSON() {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = 'bharatfinances_backup.json'; a.click();
+    function hideLockScreen() {
+      const scr = document.getElementById('passcode-lock-screen');
+      scr.classList.add('hidden');
+      scr.classList.remove('flex');
     }
-    function importJSON(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.transactions)) return showToast('Invalid backup schema');
-          state = { ...JSON.parse(JSON.stringify(DEMO_STATE)), ...parsed };
-          saveState(); applyThemeAndMenu(); loadTaxInputs(); recalcAll(); showToast('Backup restored');
-        } catch { showToast('Invalid JSON'); }
-      };
-      r.readAsText(f);
+    function submitPasscode() {
+      const val = document.getElementById('lock-input').value.trim();
+      const err = document.getElementById('lock-error');
+      err.classList.add('hidden');
+      if (passcodeMode === 'setup') {
+        const confirmVal = document.getElementById('lock-confirm-input').value.trim();
+        if (val.length < 4) { err.textContent = 'Use at least 4 characters or digits.'; err.classList.remove('hidden'); return; }
+        if (val !== confirmVal) { err.textContent = 'Passcodes do not match.'; err.classList.remove('hidden'); return; }
+        state.passcodeHash = hashPasscode(val);
+        saveState();
+        hideLockScreen();
+        showToast('Passcode lock enabled');
+      } else {
+        if (hashPasscode(val) !== state.passcodeHash) {
+          err.textContent = 'Incorrect passcode. Try again.';
+          err.classList.remove('hidden');
+          document.getElementById('lock-input').value = '';
+          return;
+        }
+        hideLockScreen();
+      }
+    }
+    function skipPasscodeSetup() { hideLockScreen(); }
+    function openPasscodeSetup() { closeModal('settings-modal'); showLockScreen('setup'); }
+    function removePasscode() {
+      delete state.passcodeHash;
+      saveState();
+      const pcLabel = document.getElementById('passcode-status-label');
+      if (pcLabel) pcLabel.textContent = 'Not configured';
+      showToast('Passcode removed');
+    }
+    function lockAppNow() {
+      if (!state.passcodeHash) return showLockScreen('setup');
+      showLockScreen('unlock');
     }
 
     let resizeTimer;
@@ -1800,7 +2053,179 @@
       applyThemeAndMenu();
       loadTaxInputs();
       recalcAll();
+      if (state.passcodeHash) showLockScreen('unlock');
     });
+  </script>
+
+  <!-- Firebase Cloud Sync Module (Auto-Sync Across Devices) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bharatfinances-default';
+    // Paste your Firebase Console web config here when hosting on GitHub Pages / Cloudflare Pages:
+    const MANUAL_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAiReCJOgEst7HKEaXeZ7G3uOXfeQ0cqc8",
+  authDomain: "friendly-finances.firebaseapp.com",
+  projectId: "friendly-finances",
+  storageBucket: "friendly-finances.firebasestorage.app",
+  messagingSenderId: "782725207711",
+  appId: "1:782725207711:web:e342c20fcfd6c94a59b4aa",
+  measurementId: "G-54RV5XGPF9"};
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeCloud = null;
+    let isApplyingCloudUpdate = false;
+
+    function setCloudStatus(text, colorClass) {
+      const textEl = document.getElementById('cloud-status-text');
+      const dotEl = document.getElementById('cloud-status-dot');
+      if (textEl) textEl.textContent = text;
+      if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${colorClass}`;
+    }
+
+    async function pushStateToCloud() {
+      if (!currentUser || !db || isApplyingCloudUpdate) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'finance_data', 'main_state');
+        await setDoc(ref, {
+          stateJson: JSON.stringify(window.state || state),
+          updatedAt: new Date().toISOString()
+        });
+        setCloudStatus('Synced to cloud', 'bg-emerald-400');
+      } catch (err) {
+        console.error('Cloud save error:', err);
+        setCloudStatus('Cloud sync error (check connection)', 'bg-rose-400');
+      }
+    }
+
+    window.forceCloudSync = pushStateToCloud;
+
+    window.signInCloud = async function () {
+      if (!auth) return showToast('Add Firebase config first');
+      const email = document.getElementById('cloud-email')?.value.trim();
+      const pass = document.getElementById('cloud-password')?.value || '';
+      if (!email || !pass) return showToast('Enter email and password');
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showToast('Signed in — syncing data');
+      } catch (err) {
+        showToast(err?.message || 'Sign-in failed');
+      }
+    };
+
+    window.signUpCloud = async function () {
+      if (!auth) return showToast('Add Firebase config first');
+      const email = document.getElementById('cloud-email')?.value.trim();
+      const pass = document.getElementById('cloud-password')?.value || '';
+      if (!email || pass.length < 6) return showToast('Use email & 6+ char password');
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        showToast('Account created — syncing data');
+      } catch (err) {
+        showToast(err?.message || 'Sign-up failed');
+      }
+    };
+
+    window.signOutCloud = async function () {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        showToast('Signed out of cloud sync');
+      } catch (err) {
+        showToast('Could not sign out');
+      }
+    };
+
+    // Wrap existing saveState() so every local edit also syncs to Firestore
+    const originalSaveState = window.saveState;
+    window.saveState = function () {
+      if (typeof originalSaveState === 'function') originalSaveState();
+      pushStateToCloud();
+    };
+
+    function attachUserListener(user) {
+      currentUser = user;
+      const uidEl = document.getElementById('cloud-user-id');
+      if (unsubscribeCloud) { unsubscribeCloud(); unsubscribeCloud = null; }
+      if (!user || !db) {
+        if (uidEl) uidEl.textContent = 'Not signed in';
+        setCloudStatus('Sign in with email to sync across devices', 'bg-amber-400');
+        return;
+      }
+      if (uidEl) uidEl.textContent = user.email ? `${user.email} (${user.uid})` : user.uid;
+      setCloudStatus('Connected — watching for updates', 'bg-emerald-400');
+
+      const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'finance_data', 'main_state');
+      unsubscribeCloud = onSnapshot(
+        docRef,
+        (snap) => {
+          if (!snap.exists()) {
+            pushStateToCloud();
+            return;
+          }
+          const data = snap.data();
+          if (data && data.stateJson) {
+            try {
+              const remoteState = JSON.parse(data.stateJson);
+              isApplyingCloudUpdate = true;
+              state = remoteState;
+              if (typeof applyThemeAndMenu === 'function') applyThemeAndMenu();
+              if (typeof loadTaxInputs === 'function') loadTaxInputs();
+              if (typeof recalcAll === 'function') recalcAll();
+              isApplyingCloudUpdate = false;
+              setCloudStatus('Synced live across devices', 'bg-emerald-400');
+            } catch (e) {
+              isApplyingCloudUpdate = false;
+              console.error('Failed to parse cloud state:', e);
+            }
+          }
+        },
+        (err) => {
+          console.error('Firestore listener error:', err);
+          setCloudStatus('Sync listener error', 'bg-rose-400');
+        }
+      );
+    }
+
+    async function initCloudSync() {
+      const config = MANUAL_FIREBASE_CONFIG || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
+      if (!config) {
+        setCloudStatus('Cloud config not set (local mode)', 'bg-amber-400');
+        return;
+      }
+      try {
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          attachUserListener(user);
+        });
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else if (!auth.currentUser && typeof __firebase_config !== 'undefined') {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error('Cloud init failed:', err);
+        setCloudStatus('Offline / local mode only', 'bg-amber-400');
+      }
+    }
+
+    initCloudSync();
   </script>
 </body>
 </html>
