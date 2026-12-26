@@ -114,7 +114,7 @@
 <body class="min-h-screen antialiased selection:bg-sky-300 selection:text-slate-950">
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 z-[80] hidden items-center gap-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-3 text-xs font-semibold shadow-2xl border border-white/10">
+  <div id="toast" class="fixed bottom-6 right-6 z-[90] hidden items-center gap-2 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-4 py-3 text-xs font-semibold shadow-2xl border border-white/10">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
     <span id="toast-msg">Saved</span>
   </div>
@@ -651,7 +651,7 @@
       <div class="space-y-3">
         <div><label class="text-xs opacity-75 block mb-1">Description</label><input id="m-tx-desc" type="text" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="text-xs opacity-75 block mb-1">Type</label><select id="m-tx-type" class="w-full rounded-xl px-3 py-2 text-sm"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+          <div><label class="text-xs opacity-75 block mb-1">Type</label><select id="m-tx-type" class="w-full rounded-xl px-3 py-2 text-sm"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer (bill payment)</option></select></div>
           <div><label class="text-xs opacity-75 block mb-1">Amount</label><input id="m-tx-amount" type="number" class="w-full rounded-xl px-3 py-2 text-sm tabular-nums" /></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -668,6 +668,21 @@
         </div>
         <div><label class="text-xs opacity-75 block mb-1">Date</label><input id="m-tx-date" type="date" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
         <button onclick="saveTx()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pay-modal" role="dialog" aria-modal="true" aria-labelledby="pay-title" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6">
+      <div class="flex items-center justify-between mb-4"><h3 id="pay-title" class="text-base font-bold">Record bill payment</h3>
+        <button onclick="closeModal('pay-modal')" aria-label="Close" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <input type="hidden" id="p-card" />
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3"><div><label class="text-xs opacity-75 block mb-1">Amount paid</label><input id="p-amount" type="number" min="1" step="any" class="w-full rounded-xl px-3 py-2 text-sm" /></div><div><label class="text-xs opacity-75 block mb-1">Payment date</label><input id="p-date" type="date" class="w-full rounded-xl px-3 py-2 text-sm" /></div></div>
+        <div><label class="text-xs opacity-75 block mb-1">Paid using</label><select id="p-mode" onchange="updatePayInstrument()" class="w-full rounded-xl px-3 py-2 text-sm"><option value="">Choose a method</option><option>UPI</option><option>Net Banking</option><option>Debit Card</option><option>Cash</option></select></div>
+        <div id="p-inst-wrap" class="hidden"><div><label class="text-xs opacity-75 block mb-1">Account or app</label><select id="p-inst" class="w-full rounded-xl px-3 py-2 text-sm"></select></div></div>
+        <div><label class="text-xs opacity-75 block mb-1">Note or reference (optional)</label><input id="p-note" type="text" class="w-full rounded-xl px-3 py-2 text-sm" /></div>
+        <button onclick="confirmCardPayment()" class="w-full py-2.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Save payment</button>
       </div>
     </div>
   </div>
@@ -987,7 +1002,7 @@
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleMenuHidden(); }
       if (e.key === 'Escape') {
-        ['tx-modal','card-modal','asset-modal','goal-modal','loan-modal','lent-modal','ins-modal','settings-modal','reset-modal','category-modal'].forEach(closeModal);
+        ['tx-modal','pay-modal','card-modal','asset-modal','goal-modal','loan-modal','lent-modal','ins-modal','settings-modal','reset-modal','category-modal'].forEach(closeModal);
       }
     });
 
@@ -1303,6 +1318,8 @@
       document.getElementById('m-tx-cat').innerHTML = state.customCategories.map(c => `<option>${escapeHTML(c)}</option>`).join('');
       if (editId) {
         const t = state.transactions.find(x => x.id === editId);
+        const cat = document.getElementById('m-tx-cat');
+        if (![...cat.options].some(o => o.value === t.category)) cat.add(new Option(t.category, t.category));
         document.getElementById('m-tx-id').value = t.id;
         document.getElementById('m-tx-desc').value = t.desc;
         document.getElementById('m-tx-type').value = t.type;
@@ -1348,11 +1365,15 @@
         amount: Number(document.getElementById('m-tx-amount').value) || 0
       };
       if (!item.desc || item.amount <= 0) return showToast('Enter description & amount');
-      if (id) { const i = state.transactions.findIndex(x => x.id === Number(id)); if (i > -1) state.transactions[i] = item; }
+      if (id) { const i = state.transactions.findIndex(x => x.id === Number(id)); if (i > -1) {
+        const old = state.transactions[i], card = state.cards.find(x => x.id === old.billCardId);
+        if (old.billCardId) item.billCardId = old.billCardId;
+        if (card) card.due = Math.max(0, card.due + old.amount - item.amount);
+        state.transactions[i] = item; } }
       else state.transactions.unshift(item);
       saveState(); closeModal('tx-modal'); recalcAll(); showToast('Transaction saved');
     }
-    function deleteTx(id) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); recalcAll(); }
+    function deleteTx(id) { const old = state.transactions.find(t => t.id === id), card = old && state.cards.find(c => c.id === old.billCardId); if (card) card.due += old.amount; state.transactions = state.transactions.filter(t => t.id !== id); saveState(); recalcAll(); }
 
     // Cards Vault
     function renderCardsVault() {
@@ -1448,10 +1469,36 @@
     }
     function markCardPaid(id) {
       const c = state.cards.find(x => x.id === id);
-      if (!c || c.due <= 0) return;
-      state.transactions.unshift({ id: Date.now(), date: new Date().toISOString().slice(0,10), desc: `${c.name} Bill Payment`, category: 'Insurance & Other', type: 'expense', mode: 'Net Banking', instrument: state.bankAccounts[0] || 'Bank', amount: c.due });
-      c.due = 0;
-      saveState(); recalcAll(); showToast('Card bill marked paid');
+      if (!c) return;
+      if (!(c.due > 0)) return showToast('Nothing due on this card');
+      const d = new Date();
+      document.getElementById('p-card').value = id;
+      document.getElementById('pay-title').textContent = `Pay ${c.name} (due ${fmt(c.due)})`;
+      document.getElementById('p-amount').value = c.due;
+      document.getElementById('p-date').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      document.getElementById('p-mode').value = '';
+      document.getElementById('p-note').value = '';
+      updatePayInstrument();
+      openModal('pay-modal');
+    }
+    function updatePayInstrument() {
+      const mode = document.getElementById('p-mode').value;
+      const opts = { 'UPI': state.upiApps, 'Net Banking': state.bankAccounts, 'Debit Card': state.debitCards }[mode] || [];
+      document.getElementById('p-inst-wrap').classList.toggle('hidden', !opts.length);
+      document.getElementById('p-inst').innerHTML = opts.length ? '<option value="">Choose one</option>' + opts.map(o => `<option>${escapeHTML(o)}</option>`).join('') : '';
+    }
+    function confirmCardPayment() {
+      const val = i => document.getElementById(i).value;
+      const c = state.cards.find(x => x.id === Number(val('p-card')));
+      const amount = Number(val('p-amount')), date = val('p-date'), mode = val('p-mode'), instrument = val('p-inst'), note = val('p-note').trim();
+      if (!c) return;
+      if (!(amount > 0) || amount > c.due) return showToast('Enter an amount up to the due');
+      if (!date) return showToast('Choose the payment date');
+      if (!mode) return showToast('Choose how you paid');
+      if (!instrument && !document.getElementById('p-inst-wrap').classList.contains('hidden')) return showToast('Choose the account or app');
+      state.transactions.unshift({ id: Date.now(), date, desc: `${c.name} Bill Payment` + (note ? ` - ${note}` : ''), category: 'Card Bill Payment', type: 'transfer', mode, instrument, amount, billCardId: c.id });
+      c.due = Math.round((c.due - amount) * 100) / 100;
+      saveState(); closeModal('pay-modal'); recalcAll(); showToast(c.due > 0 ? 'Part payment saved' : 'Card bill paid');
     }
     function deleteCard(id) { state.cards = state.cards.filter(c => c.id !== id); saveState(); recalcAll(); }
 
